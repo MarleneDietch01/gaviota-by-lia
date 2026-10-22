@@ -11,7 +11,7 @@ const IVORY = '#f7f0ec';
 const WHITE_WARM = '#fffaf8';
 export const INK = '#3d2b26';
 export const BODY = '#5e4a42';
-export const LINE = '#ece0e6';
+export const LINE = '#ebe0dc';
 export const CHAMPAGNE = '#c9a44a';
 
 export interface ReceiptItem {

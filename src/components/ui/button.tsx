@@ -7,17 +7,20 @@ import { cn } from '@/lib/utils/cn';
  *
  * Contraste medido:
  *   primary   espresso sobre champán ................... 5.66:1 AA
+ *             (degradado champán → champagne-light → champán; el centro
+ *             claro sube a 7.35:1, así que el peor punto sigue siendo 5.66)
  *             :hover/:active sobre oro brillante ....... 9.63:1 AA
  *   secondary espresso sobre crema .................... 11.93:1 AA
  *   onDark    espresso sobre blanco cálido ............ 12.90:1 AA
- *   quiet     gold-deep sobre crema .................... 6.53:1 AA
+ *   quiet     gold-deep sobre crema .................... 7.11:1 AA
  *
  * `active:scale` se aplica solo con motion-safe: en reduced-motion el botón
  * responde igual pero sin deformarse.
  */
 
 const VARIANTS = {
-  primary: 'bg-champagne text-ink hover:bg-gold active:bg-gold motion-safe:active:scale-[0.98]',
+  primary:
+    'bg-champagne bg-linear-120 from-champagne via-champagne-light to-champagne text-ink hover:bg-none hover:bg-gold active:bg-none active:bg-gold motion-safe:active:scale-[0.98]',
   secondary:
     'border border-ink/25 bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-ivory',
   onDark:

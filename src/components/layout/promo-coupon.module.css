@@ -104,7 +104,7 @@
   border-start-start-radius: var(--radius-arch);
   border-start-end-radius: var(--radius-xs);
   background:
-    radial-gradient(circle at 82% 6%, rgb(243 228 238 / 72%), transparent 48%),
+    radial-gradient(circle at 82% 6%, rgb(245 230 234 / 72%), transparent 48%),
     radial-gradient(circle at var(--glow-x, 50%) var(--glow-y, 30%), rgb(255 255 255 / 55%), transparent 40%),
     linear-gradient(158deg, var(--color-white-warm), var(--color-ivory));
   text-align: center;
@@ -139,7 +139,7 @@
   line-height: 1;
   letter-spacing: -0.03em;
   color: var(--color-gold-deep);
-  text-shadow: 0 12px 26px rgb(106 83 4 / 22%);
+  text-shadow: 0 12px 26px rgb(107 74 28 / 22%);
 }
 
 .headlineText {

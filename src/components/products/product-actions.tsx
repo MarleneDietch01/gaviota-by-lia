@@ -101,7 +101,7 @@ export function QuickAdd({
             ? 'bg-success text-white-warm'
             : variant === 'solid'
               ? // Acción principal: champán con texto espresso, igual que `Button`.
-                'bg-champagne text-ink hover:bg-gold active:bg-gold'
+                'bg-champagne bg-linear-120 from-champagne via-champagne-light to-champagne text-ink hover:bg-none hover:bg-gold active:bg-none active:bg-gold'
               : // Borde a 0.55 y no a 0.25: sobre la tarjeta marfil el trazo
                 // anterior quedaba casi invisible y la acción principal de la
                 // tarjeta no se leía como acción. El hover pasa a tinta de marca
