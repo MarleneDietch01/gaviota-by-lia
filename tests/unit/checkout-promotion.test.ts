@@ -15,6 +15,7 @@ vi.mock('@/lib/stripe/client', () => ({ getStripeClient: () => ({ checkout: { se
 vi.mock('@/lib/supabase/admin', () => ({ createAdminSupabaseClient: () => ({ from: () => ({ update: mocks.update }) }) }));
 vi.mock('@/lib/security/rate-limit', () => ({ checkRateLimit: async () => true }));
 vi.mock('@/lib/security/origin', () => ({ isSameOriginRequest: () => true }));
+vi.mock('@/lib/commerce/seller-code', () => ({ resolveSellerCode: async () => null }));
 import { POST } from '@/app/api/checkout/route';
 
 function request(extra: Record<string, unknown> = {}) {

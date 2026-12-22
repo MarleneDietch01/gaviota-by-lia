@@ -200,6 +200,8 @@ export async function createPendingOrder(
     shipping: Cents;
     discount?: Cents;
     promotionCode?: string | null;
+    sellerId?: string | null;
+    sellerCode?: string | null;
     provider: 'stripe';
     idempotencyKey: string;
     locale: Locale;
@@ -215,7 +217,12 @@ export async function createPendingOrder(
       currency: 'USD',
       subtotal: params.subtotal,
       discount_total: discount,
-      ...(params.promotionCode ? { internal_notes: `Promotional code: ${params.promotionCode} (10%)` } : {}),
+      ...(params.sellerId ? { seller_id: params.sellerId, seller_code: params.sellerCode } : {}),
+      ...(params.promotionCode
+        ? { internal_notes: `Promotional code: ${params.promotionCode} (10%)` }
+        : params.sellerCode
+          ? { internal_notes: `Seller code: ${params.sellerCode}` }
+          : {}),
       shipping_total: params.shipping,
       grand_total: grandTotal,
       payment_status: 'pending',

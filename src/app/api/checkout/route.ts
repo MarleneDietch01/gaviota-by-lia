@@ -10,9 +10,10 @@ import { computeShipping, createPendingOrder, validateCheckoutLines } from '@/li
 import { isSameOriginRequest } from '@/lib/security/origin';
 import { parseOptionalCheckoutEmail } from '@/lib/validation/checkout';
 import { isLocale, type Locale } from '@/lib/i18n';
-import { parsePromotionCode, promotionDiscount } from '@/lib/commerce/promotion';
-import { ensureGaviotaCoupon } from '@/lib/stripe/promotion';
-import { cents } from '@/lib/commerce/money';
+import { parsePromotionCode, parseCheckoutCode, promotionDiscount } from '@/lib/commerce/promotion';
+import { ensureGaviotaCoupon, ensurePercentCoupon } from '@/lib/stripe/promotion';
+import { resolveSellerCode } from '@/lib/commerce/seller-code';
+import { applyPercentage, cents } from '@/lib/commerce/money';
 
 /**
  * Crea una Checkout Session de Stripe.
@@ -66,8 +67,22 @@ export async function POST(request: NextRequest) {
   const locale: Locale = typeof lang === 'string' && isLocale(lang) ? lang : 'es';
   const email = parseOptionalCheckoutEmail(customerEmail);
   const promotion = parsePromotionCode(promotionCode);
+  let sellerId: string | null = null;
+  let sellerCode: string | null = null;
+  let sellerDiscountPercent: number | null = null;
   if (!promotion.ok) {
-    return NextResponse.json({ error: promotion.error }, { status: 400 });
+    const checkoutCode = parseCheckoutCode(promotionCode);
+    if (!checkoutCode.ok || !checkoutCode.code) {
+      return NextResponse.json({ error: 'invalid_promotion_code' }, { status: 400 });
+    }
+    const earlyAdmin = createAdminSupabaseClient();
+    const seller = await resolveSellerCode(earlyAdmin, checkoutCode.code);
+    if (!seller) {
+      return NextResponse.json({ error: 'invalid_promotion_code' }, { status: 400 });
+    }
+    sellerId = seller.id;
+    sellerCode = seller.code;
+    sellerDiscountPercent = seller.discountPercent;
   }
 
   // Límite por IP: crear sesiones de Stripe sin límite es una forma barata de
@@ -91,14 +106,24 @@ export async function POST(request: NextRequest) {
   const admin = createAdminSupabaseClient();
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
   const idempotencyKey = randomUUID();
-  const discount = promotion.code ? promotionDiscount(subtotal) : cents(0);
+  let discount: Cents;
   let couponId: string | undefined;
-  if (promotion.code) {
+  if (promotion.ok && promotion.code) {
+    discount = promotionDiscount(subtotal);
     try { couponId = await ensureGaviotaCoupon(stripe); }
     catch (error) {
       console.error('[checkout] promotion unavailable:', error);
       return NextResponse.json({ error: 'promotion_not_available' }, { status: 503 });
     }
+  } else if (sellerDiscountPercent) {
+    discount = applyPercentage(subtotal, sellerDiscountPercent * 100);
+    try { couponId = await ensurePercentCoupon(stripe, sellerDiscountPercent); }
+    catch (error) {
+      console.error('[checkout] seller coupon unavailable:', error);
+      return NextResponse.json({ error: 'promotion_not_available' }, { status: 503 });
+    }
+  } else {
+    discount = cents(0);
   }
 
   // Se resuelve ANTES de crear el pedido, igual que la config de Stripe más
@@ -118,7 +143,9 @@ export async function POST(request: NextRequest) {
     subtotal,
     shipping: shipping.shippingCents,
     discount,
-    promotionCode: promotion.code,
+    promotionCode: promotion.ok ? promotion.code : null,
+    sellerId,
+    sellerCode,
     provider: 'stripe',
     idempotencyKey,
     locale,
@@ -150,12 +177,19 @@ export async function POST(request: NextRequest) {
     })),
     ...(email ? { customer_email: email } : {}),
     client_reference_id: orderId,
-    metadata: { order_id: orderId, order_number: orderNumber, ...(promotion.code ? { promotion_code: promotion.code } : {}) },
+    metadata: {
+      order_id: orderId, order_number: orderNumber,
+      ...(promotion.ok && promotion.code ? { promotion_code: promotion.code } : {}),
+      ...(sellerId ? { seller_id: sellerId, seller_code: sellerCode! } : {}),
+    },
     // Sin esto, el `PaymentIntent` que Stripe crea detrás de la Checkout
     // Session NO hereda los metadatos de la sesión: `payment_intent.succeeded`
     // y `payment_intent.payment_failed` llegarían sin forma de identificar
     // a qué pedido pertenecen.
-    payment_intent_data: { metadata: { order_id: orderId, order_number: orderNumber, checkout_managed: 'true' } },
+    payment_intent_data: { metadata: {
+      order_id: orderId, order_number: orderNumber, checkout_managed: 'true',
+      ...(sellerId ? { seller_id: sellerId } : {}),
+    } },
     shipping_address_collection: { allowed_countries: ['US'] },
     // La tienda solo vende y envía en EE. UU. — Adaptive Pricing (activo por
     // defecto a nivel de cuenta en Stripe, no algo que este código haya
