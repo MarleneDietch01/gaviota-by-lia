@@ -18,7 +18,7 @@ export function NewSellerForm() {
       <input name="name" placeholder="Nombre" required className="min-h-9 rounded-xs border border-line-strong bg-white-warm px-2 text-sm" />
       <input name="code" placeholder="Código (ej. ANA-VEGA)" required maxLength={32} className="min-h-9 rounded-xs border border-line-strong bg-white-warm px-2 text-sm uppercase" />
       <input name="commission_rate" placeholder="% comisión" required type="number" step="0.01" min="0.01" max="100" className="min-h-9 w-28 rounded-xs border border-line-strong bg-white-warm px-2 text-sm" />
-      <input name="customer_discount_percent" placeholder="% dcto cliente" type="number" step="1" min="0" max="100" className="min-h-9 w-28 rounded-xs border border-line-strong bg-white-warm px-2 text-sm" />
+      <input name="customer_discount_percent" placeholder="% dcto cliente" type="number" step="1" min="1" max="50" className="min-h-9 w-28 rounded-xs border border-line-strong bg-white-warm px-2 text-sm" />
       <SubmitButton label="Crear vendedor" pendingLabel="Creando…" />
     </form>
   );
@@ -64,7 +64,7 @@ export function EditSellerForm({ id, name, commissionRate, customerDiscountPerce
       <input type="hidden" name="id" value={id} />
       <input name="name" defaultValue={name} required className="min-h-9 rounded-xs border border-line-strong bg-white-warm px-2 text-sm" />
       <input name="commission_rate" defaultValue={commissionRate / 100} required type="number" step="0.01" min="0.01" max="100" className="min-h-9 w-28 rounded-xs border border-line-strong bg-white-warm px-2 text-sm" />
-      <input name="customer_discount_percent" defaultValue={customerDiscountPercent ?? ''} type="number" step="1" min="0" max="100" className="min-h-9 w-28 rounded-xs border border-line-strong bg-white-warm px-2 text-sm" />
+      <input name="customer_discount_percent" defaultValue={customerDiscountPercent ?? ''} type="number" step="1" min="1" max="50" className="min-h-9 w-28 rounded-xs border border-line-strong bg-white-warm px-2 text-sm" />
       <SubmitButton label="Guardar" pendingLabel="Guardando…" />
     </form>
   );

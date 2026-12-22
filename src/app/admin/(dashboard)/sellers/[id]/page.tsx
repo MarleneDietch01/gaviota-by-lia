@@ -19,14 +19,14 @@ export default async function SellerDetailPage({ params }: { params: Promise<{ i
   const db = await createServerSupabaseClient();
 
   const { data: seller } = await (db.from('sellers' as never) as any)
-    .select('id, name, code, commission_rate, customer_discount_percent, status, created_at')
+    .select('id, full_name, code, commission_rate, customer_discount_percent, status, created_at')
     .eq('id', id)
     .maybeSingle();
 
   if (!seller) notFound();
 
   const { data: commissions } = await (db.from('seller_commissions' as never) as any)
-    .select('id, order_id, commission_rate, order_subtotal, commission_amount, status, paid_at, payment_note, created_at')
+    .select('id, order_id, commission_rate, base_amount, commission_amount, status, paid_at, payment_note, created_at')
     .eq('seller_id', id)
     .order('created_at', { ascending: false });
 
@@ -35,15 +35,15 @@ export default async function SellerDetailPage({ params }: { params: Promise<{ i
   return (
     <div>
       <Link href="/admin/sellers" className="text-sm underline">← Vendedores</Link>
-      <h1 className="mt-2 font-display text-2xl">{seller.name}</h1>
+      <h1 className="mt-2 font-display text-2xl">{seller.full_name}</h1>
       <p className="mt-1 text-sm text-body">Código: <span className="font-mono">{seller.code}</span> · Estado: {seller.status === 'active' ? 'Activo' : 'Archivado'}</p>
 
       <section className="mt-6 rounded-sm border border-line bg-white-warm p-4">
         <h2 className="font-semibold">Editar vendedor</h2>
-        <EditSellerForm id={seller.id} name={seller.name} commissionRate={seller.commission_rate} customerDiscountPercent={seller.customer_discount_percent} />
+        <EditSellerForm id={seller.id} name={seller.full_name} commissionRate={seller.commission_rate} customerDiscountPercent={seller.customer_discount_percent} />
         {seller.status === 'active' && (
           <div className="mt-3">
-            <ArchiveButton id={seller.id} name={seller.name} />
+            <ArchiveButton id={seller.id} name={seller.full_name} />
           </div>
         )}
       </section>
@@ -52,7 +52,7 @@ export default async function SellerDetailPage({ params }: { params: Promise<{ i
         <h2 className="font-semibold">Saldo pendiente: {formatMoney(balance, 'USD', 'es-US')}</h2>
         {balance > 0 && (
           <div className="mt-2">
-            <PayBalanceButton sellerId={seller.id} name={seller.name} />
+            <PayBalanceButton sellerId={seller.id} name={seller.full_name} />
           </div>
         )}
       </section>
@@ -80,7 +80,7 @@ export default async function SellerDetailPage({ params }: { params: Promise<{ i
                       {c.order_id.slice(0, 8)}…
                     </Link>
                   </td>
-                  <td className="py-3 pr-4">{formatMoney(c.order_subtotal as Cents, 'USD', 'es-US')}</td>
+                  <td className="py-3 pr-4">{formatMoney(c.base_amount as Cents, 'USD', 'es-US')}</td>
                   <td className="py-3 pr-4">{(c.commission_rate / 100).toFixed(2)}%</td>
                   <td className="py-3 pr-4 font-semibold">{formatMoney(c.commission_amount as Cents, 'USD', 'es-US')}</td>
                   <td className="py-3 pr-4">{STATUS_LABELS[c.status] ?? c.status}</td>

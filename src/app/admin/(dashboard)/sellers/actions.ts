@@ -19,9 +19,10 @@ export async function createSeller(formData: FormData): Promise<void> {
 
   const commissionRate = parseCommissionRate(rateInput);
   const customerDiscountPercent = discountInput ? Number(discountInput) : null;
+  if (customerDiscountPercent != null && (customerDiscountPercent < 1 || customerDiscountPercent > 50)) throw new Error('invalid_discount');
 
   const { error } = await db.from('sellers' as never).insert({
-    name,
+    full_name: name,
     code,
     commission_rate: commissionRate,
     customer_discount_percent: customerDiscountPercent,
@@ -45,9 +46,10 @@ export async function updateSeller(formData: FormData): Promise<void> {
 
   const commissionRate = parseCommissionRate(rateInput);
   const customerDiscountPercent = discountInput ? Number(discountInput) : null;
+  if (customerDiscountPercent != null && (customerDiscountPercent < 1 || customerDiscountPercent > 50)) throw new Error('invalid_discount');
 
   const { error } = await (db.from('sellers' as never) as any)
-    .update({ name, commission_rate: commissionRate, customer_discount_percent: customerDiscountPercent })
+    .update({ full_name: name, commission_rate: commissionRate, customer_discount_percent: customerDiscountPercent })
     .eq('id', id);
 
   if (error) throw error;
@@ -79,7 +81,8 @@ export async function markCommissionPaid(formData: FormData): Promise<void> {
 
   const { error } = await (db.from('seller_commissions' as never) as any)
     .update({ status: 'paid', paid_at: new Date().toISOString(), paid_by: user.id, payment_note: paymentNote })
-    .eq('id', commissionId);
+    .eq('id', commissionId)
+    .eq('status', 'pending');
 
   if (error) throw error;
   revalidatePath('/admin/sellers');

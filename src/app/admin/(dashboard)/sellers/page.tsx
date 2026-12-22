@@ -10,7 +10,7 @@ export default async function SellersPage() {
   const db = await createServerSupabaseClient();
 
   const { data: sellers } = await (db.from('sellers' as never) as any)
-    .select('id, name, code, commission_rate, customer_discount_percent, status')
+    .select('id, full_name, code, commission_rate, customer_discount_percent, status')
     .order('created_at', { ascending: false });
 
   const sellerIds = (sellers ?? []).map((s: any) => s.id);
@@ -46,7 +46,7 @@ export default async function SellersPage() {
           <tbody className="divide-y divide-line">
             {(sellers ?? []).map((seller: any) => (
               <tr key={seller.id}>
-                <td className="py-3 pr-4 font-medium">{seller.name}</td>
+                <td className="py-3 pr-4 font-medium">{seller.full_name}</td>
                 <td className="py-3 pr-4 font-mono text-xs">{seller.code}</td>
                 <td className="py-3 pr-4">{(seller.commission_rate / 100).toFixed(2)}%</td>
                 <td className="py-3 pr-4">{seller.customer_discount_percent != null ? `${seller.customer_discount_percent}%` : '—'}</td>
