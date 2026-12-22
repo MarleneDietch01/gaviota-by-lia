@@ -183,6 +183,8 @@ export async function POST(request: NextRequest) {
         const session = event.data.object as Stripe.Checkout.Session;
         if (!session.metadata?.['order_id'] || session.payment_status === 'unpaid') break;
         await finalizeCheckoutSession(admin, session);
+        const csOrderId = session.metadata?.['order_id'];
+        if (csOrderId) await admin.rpc('accrue_seller_commission', { p_order_id: csOrderId });
         break;
       }
 
@@ -203,6 +205,7 @@ export async function POST(request: NextRequest) {
             throw new Error('checkout_session_not_found');
           }
           await finalizeCheckoutSession(admin, session);
+          if (session.metadata?.['order_id']) await admin.rpc('accrue_seller_commission', { p_order_id: session.metadata['order_id'] });
           break;
         }
         const orderId = intent.metadata?.['order_id'];
@@ -258,6 +261,8 @@ export async function POST(request: NextRequest) {
         await admin.from('orders').update({ order_status: status, payment_status: status }).eq('id', payment.order_id);
         await admin.from('payments').update({ status }).eq('order_id', payment.order_id).eq('provider', 'stripe');
 
+        await admin.rpc('reverse_seller_commission', { p_order_id: payment.order_id, p_full: isFullRefund });
+
         break;
       }
 
@@ -280,6 +285,14 @@ export async function POST(request: NextRequest) {
           .update({ status: 'disputed' })
           .eq('provider', 'stripe')
           .eq('provider_payment_id', paymentIntentId);
+
+        const { data: disputedPayment } = await admin
+          .from('payments')
+          .select('order_id')
+          .eq('provider', 'stripe')
+          .eq('provider_payment_id', paymentIntentId)
+          .maybeSingle();
+        if (disputedPayment) await admin.rpc('reverse_seller_commission', { p_order_id: disputedPayment.order_id, p_full: false });
 
         break;
       }
