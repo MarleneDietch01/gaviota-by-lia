@@ -63,27 +63,27 @@ export default async function AdminOrderDetailPage({
   const { error: errorParam, saved, invitacion, aviso } = await searchParams;
   const supabase = await createServerSupabaseClient();
 
-  const { data: order, error } = await supabase
+  const { data: order, error } = await (supabase
     .from('orders')
     .select(
       `id, order_number, customer_email, customer_phone, subtotal, shipping_total, discount_total, tax_total,
        grand_total, order_status, payment_status, internal_notes, customer_notes, created_at,
-       confirmation_email_sent_at,
+       confirmation_email_sent_at, seller_id, seller_code,
        order_items ( product_name, variant_name, quantity, unit_price, line_total ),
        order_addresses ( address_type, recipient_name, address_line_1, address_line_2, city, state, postal_code, country, phone ),
        payments ( provider, status, amount ),
        shipments ( id, carrier, tracking_number, tracking_url, status, shipped_at, delivered_at ),
        order_status_history ( id, previous_status, new_status, note, created_at, changed_by ),
-       email_log ( id, template, to_email, status, error, created_at )`,
+       email_log ( id, template, to_email, status, error, created_at )` as never,
     )
     .eq('id', id)
-    .maybeSingle();
+    .maybeSingle() as any);
 
   if (error || !order) notFound();
 
-  const disputedPayment = order.payments?.find((p) => p.status === 'disputed');
+  const disputedPayment = order.payments?.find((p: any) => p.status === 'disputed');
   const disputed = Boolean(disputedPayment);
-  const shippingAddress = order.order_addresses?.find((a) => a.address_type === 'shipping');
+  const shippingAddress = order.order_addresses?.find((a: any) => a.address_type === 'shipping');
   const shipment = order.shipments?.[0];
   const canShip = order.payment_status === 'paid' && order.order_status !== 'shipped' && order.order_status !== 'delivered';
   // Se permite entregar desde 'paid' y no solo desde 'shipped': algunos
@@ -112,6 +112,15 @@ export default async function AdminOrderDetailPage({
         {order.customer_phone ? ` · ${order.customer_phone}` : ''}
       </p>
       <p className="text-xs text-muted">{formatDate(order.created_at)}</p>
+
+      {(order as any).seller_code ? (
+        <p className="mt-2 text-sm text-body">
+          Vendedor:{' '}
+          <Link href={`/admin/sellers/${(order as any).seller_id}`} className="font-semibold hover:text-gold-deep">
+            {(order as any).seller_code}
+          </Link>
+        </p>
+      ) : null}
 
       {disputed ? (
         <div className="mt-6 rounded-sm border border-danger/40 bg-danger/10 p-4">
@@ -271,7 +280,7 @@ export default async function AdminOrderDetailPage({
       <section aria-labelledby="items-heading" className="mt-6 rounded-sm border border-line bg-white-warm p-5">
         <h2 id="items-heading" className="text-h3">Artículos</h2>
         <ul className="mt-3 divide-y divide-line">
-          {order.order_items?.map((item, index) => (
+          {order.order_items?.map((item: any, index: number) => (
             <li key={index} className="flex items-center justify-between gap-4 py-2 text-sm">
               <span>
                 {item.product_name}
