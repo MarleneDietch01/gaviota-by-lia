@@ -683,7 +683,68 @@ personal innecesario.
 
 ---
 
-## 13. Políticas RLS
+## 13. Vendedores y comisiones
+
+```sql
+create table sellers (
+  id                        uuid primary key default gen_random_uuid(),
+  full_name                 text not null,
+  code                      citext not null unique,
+  commission_rate           int not null
+                              check (commission_rate > 0 and commission_rate <= 10000),
+  customer_discount_percent int
+                              check (customer_discount_percent > 0
+                                     and customer_discount_percent <= 50),
+  status                    entity_status not null default 'active',
+  notes                     text,
+  created_at                timestamptz not null default now(),
+  updated_at                timestamptz not null default now()
+);
+```
+
+- `commission_rate` en centésimas de punto (1000 = 10,00 %).
+- `code` validado con `check (code ~ '^[A-Za-z0-9_-]{3,32}$')` y `GAVIOTA10` reservado.
+- `customer_discount_percent` es el descuento que recibe la clienta; `NULL` = solo atribución.
+
+```sql
+-- Columnas añadidas a orders
+alter table orders
+  add column seller_id   uuid references sellers (id) on delete set null,
+  add column seller_code citext;
+```
+
+```sql
+create table seller_commissions (
+  id                uuid primary key default gen_random_uuid(),
+  seller_id         uuid not null references sellers (id) on delete restrict,
+  order_id          uuid not null references orders (id) on delete cascade,
+  base_kind         text not null check (base_kind in ('subtotal','subtotal_plus_shipping')),
+  base_amount       bigint not null check (base_amount >= 0),
+  commission_rate   int not null check (commission_rate > 0 and commission_rate <= 10000),
+  commission_amount bigint not null check (commission_amount >= 0),
+  status            text not null default 'pending'
+                      check (status in ('pending','paid','reversed','needs_review')),
+  review_reason     text,
+  paid_at           timestamptz,
+  paid_by           uuid references profiles (id) on delete set null,
+  payment_note      text,
+  reversed_at       timestamptz,
+  created_at        timestamptz not null default now(),
+  updated_at        timestamptz not null default now(),
+  constraint seller_commissions_one_per_order unique (order_id)
+);
+```
+
+**Funciones RPC** (security definer, solo `service_role`):
+
+- `accrue_seller_commission(p_order_id uuid) → uuid | null` — bloquea la fila del
+  pedido (`FOR UPDATE`), calcula la comisión y la inserta con `ON CONFLICT DO NOTHING`.
+- `reverse_seller_commission(p_order_id uuid, p_full boolean) → void` — reembolso
+  total → `reversed`; parcial o disputa → `needs_review`.
+
+---
+
+## 14. Políticas RLS
 
 Patrón aplicado en toda tabla:
 
@@ -739,7 +800,7 @@ Todas deben fallar.
 
 ---
 
-## 14. Funciones de comercio
+## 15. Funciones de comercio
 
 | Función | Propósito |
 |---|---|
@@ -756,7 +817,7 @@ insertan su `inventory_movement` en la misma transacción.
 
 ---
 
-## 15. Índices
+## 16. Índices
 
 Además de los ya declarados:
 
@@ -778,7 +839,7 @@ español y necesita lematizar correctamente ("hidratante"/"hidratación").
 
 ---
 
-## 16. Orden de migraciones
+## 17. Orden de migraciones
 
 ```
 0001_extensions.sql          citext, pgcrypto
@@ -806,7 +867,7 @@ explícitamente en el archivo.
 
 ---
 
-## 17. Cómo el esquema responde a la auditoría
+## 18. Cómo el esquema responde a la auditoría
 
 | Hallazgo | Respuesta en el esquema |
 |---|---|
