@@ -22,7 +22,7 @@ vi.mock('@/lib/supabase/admin', () => ({ createAdminSupabaseClient: () => ({
     const chain = {
       eq: (col: string, val: unknown) => { selectTracker.push([col, val]); return chain; },
       then: (resolve: (v: unknown) => unknown) => Promise.resolve({ error: null }).then(resolve),
-      select: (cols?: string) => {
+      select: (_cols?: string) => {
         mocks.selects.push({ table, eqs: [...selectTracker] });
         return { eq: chain.eq, maybeSingle: async () => {
           if (table === 'payments') {
@@ -42,7 +42,7 @@ vi.mock('@/lib/supabase/admin', () => ({ createAdminSupabaseClient: () => ({
     return {
       insert: async () => ({ error: null }),
       update: (values: Record<string, unknown>) => { mocks.writes.push({ table, values }); return chain; },
-      select: (cols?: string) => chain,
+      select: (_cols?: string) => chain,
     };
   },
 }) }));

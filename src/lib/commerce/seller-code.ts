@@ -16,12 +16,11 @@ export async function resolveSellerCode(
 ): Promise<ResolvedSeller | null> {
   const normalized = code.trim().toUpperCase();
 
-  const { data, error } = await admin
-    .from('sellers')
+  const { data, error } = await (admin.from('sellers' as never) as any)
     .select('id, code, commission_rate, customer_discount_percent')
     .eq('code', normalized)
     .eq('status', 'active')
-    .maybeSingle();
+    .maybeSingle() as { data: { id: string; code: string; commission_rate: number; customer_discount_percent: number | null } | null; error: unknown };
 
   if (error || !data) return null;
 

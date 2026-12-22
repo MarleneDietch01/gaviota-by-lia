@@ -7,6 +7,7 @@ import { getStripeClient } from '@/lib/stripe/client';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 import { checkRateLimit } from '@/lib/security/rate-limit';
 import { computeShipping, createPendingOrder, validateCheckoutLines } from '@/lib/commerce/checkout';
+import { type Cents } from '@/lib/commerce/money';
 import { isSameOriginRequest } from '@/lib/security/origin';
 import { parseOptionalCheckoutEmail } from '@/lib/validation/checkout';
 import { isLocale, type Locale } from '@/lib/i18n';

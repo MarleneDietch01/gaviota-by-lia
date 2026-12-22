@@ -217,7 +217,7 @@ export async function createPendingOrder(
       currency: 'USD',
       subtotal: params.subtotal,
       discount_total: discount,
-      ...(params.sellerId ? { seller_id: params.sellerId, seller_code: params.sellerCode } : {}),
+      ...(params.sellerId ? { seller_id: params.sellerId, seller_code: params.sellerCode } as Record<string, unknown> : {}),
       ...(params.promotionCode
         ? { internal_notes: `Promotional code: ${params.promotionCode} (10%)` }
         : params.sellerCode

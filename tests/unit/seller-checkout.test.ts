@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
-import { cents } from '@/lib/commerce/money';
 
 vi.mock('server-only', () => ({}));
 const mocks = vi.hoisted(() => ({
