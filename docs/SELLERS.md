@@ -58,6 +58,12 @@ comisión = floor(base × commission_rate / 10000)
 | Reembolso total | Se revierte automáticamente (`status = 'reversed'`). |
 | Reembolso parcial | Queda marcada como `needs_review` para revisión manual. |
 | Disputa abierta | Queda marcada como `needs_review`. |
+| Reembolso total tras uno parcial o una disputa | Se revierte automáticamente. |
+
+Una comisión en revisión se resuelve desde el detalle del vendedor: **Mantener**
+la devuelve a pendiente (o a pagada, si ya lo estaba) y **Revertir** la anula.
+Si ya se había pagado, el detalle muestra aparte ese importe; no se descuenta
+del saldo automáticamente.
 
 ## Liquidación
 

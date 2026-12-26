@@ -22,3 +22,17 @@ export function pendingBalance(rows: { status: string; commission_amount: number
     .filter((r) => r.status === 'pending')
     .reduce((sum, r) => sum + r.commission_amount, 0) as Cents;
 }
+
+/** Comisiones ya pagadas cuyo pedido se reembolsó después: dinero que ya salió. */
+export function paidThenReversed(rows: { status: string; paid_at: string | null; commission_amount: number }[]): Cents {
+  return rows
+    .filter((r) => r.status === 'reversed' && r.paid_at)
+    .reduce((sum, r) => sum + r.commission_amount, 0) as Cents;
+}
+
+/** Mantener una comisión ya pagada la devuelve a 'paid', no a 'pending': si no, se pagaría dos veces. */
+export function resolvedReview(decision: 'keep' | 'reverse', paidAt: string | null) {
+  return decision === 'reverse'
+    ? { status: 'reversed', reversed_at: new Date().toISOString() }
+    : { status: paidAt ? 'paid' : 'pending', review_reason: null };
+}

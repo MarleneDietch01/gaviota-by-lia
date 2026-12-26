@@ -135,6 +135,27 @@ describe('seller commission webhook', () => {
     expect(accrualCalls).toHaveLength(0);
   });
 
+  it.each([
+    ['checkout.session.completed', session],
+    ['payment_intent.succeeded', { id: 'pi_test', metadata: { order_id: 'order', checkout_managed: 'true' } }],
+    ['charge.refunded', { id: 'ch_test', payment_intent: 'pi_test', currency: 'usd', amount: 10000, amount_refunded: 10000 }],
+    ['charge.dispute.created', { id: 'dp_test', payment_intent: 'pi_test' }],
+  ])('returns 500 so Stripe retries when the commission RPC fails on %s', async (type, object) => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    mocks.construct.mockReturnValue({ id: 'evt_fail', type, data: { object } });
+    mocks.rpc.mockImplementation(async (name: string) => ({
+      data: null, error: name.endsWith('_seller_commission') ? { message: 'db down' } : null,
+    }));
+    expect((await POST(makeRequest())).status).toBe(500);
+    expect(mocks.writes).toContainEqual({
+      table: 'payment_events', values: expect.objectContaining({ processing_status: 'failed' }),
+    });
+    expect(log).toHaveBeenCalledWith(
+      expect.stringContaining('_seller_commission failed'), expect.objectContaining({ orderId: 'order' }),
+    );
+    log.mockRestore();
+  });
+
   it('reverses the commission on a full refund', async () => {
     mocks.construct.mockReturnValue({
       id: 'evt_refund', type: 'charge.refunded',

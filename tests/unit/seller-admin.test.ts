@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  paidThenReversed,
   parseCommissionRate,
   pendingBalance,
+  resolvedReview,
   validateSellerCode,
 } from '@/app/admin/(dashboard)/sellers/commission-math';
 
@@ -47,6 +49,23 @@ describe('commission-math', () => {
       { status: 'needs_review', commission_amount: 150 },
     ];
     expect(pendingBalance(rows)).toBe(800);
+  });
+
+  it('sums only commissions paid before their order was refunded', () => {
+    expect(paidThenReversed([
+      { status: 'reversed', paid_at: '2026-12-01', commission_amount: 500 },
+      { status: 'reversed', paid_at: null, commission_amount: 300 },
+      { status: 'paid', paid_at: '2026-12-01', commission_amount: 200 },
+    ])).toBe(500);
+  });
+
+  it('never returns an already paid commission to pending when the review keeps it', () => {
+    expect(resolvedReview('keep', '2026-12-01').status).toBe('paid');
+    expect(resolvedReview('keep', null).status).toBe('pending');
+  });
+
+  it('reverses a reviewed commission', () => {
+    expect(resolvedReview('reverse', null)).toMatchObject({ status: 'reversed', reversed_at: expect.any(String) });
   });
 
   it('returns 0 for an empty array', () => {

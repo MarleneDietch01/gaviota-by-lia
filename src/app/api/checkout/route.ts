@@ -67,6 +67,17 @@ export async function POST(request: NextRequest) {
 
   const locale: Locale = typeof lang === 'string' && isLocale(lang) ? lang : 'es';
   const email = parseOptionalCheckoutEmail(customerEmail);
+  // Límite por IP: crear sesiones de Stripe sin límite es una forma barata de
+  // agotar la cuota de la cuenta o de martillar la base de datos con pedidos
+  // `pending_payment` que nunca se pagan.
+  // Va antes de resolver el código de vendedor para que no se puedan adivinar
+  // códigos por fuerza bruta.
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
+  const allowed = await checkRateLimit(`checkout:${ip}`, 10, 300);
+  if (!allowed) {
+    return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
+  }
+
   const promotion = parsePromotionCode(promotionCode);
   let sellerId: string | null = null;
   let sellerCode: string | null = null;
@@ -84,15 +95,6 @@ export async function POST(request: NextRequest) {
     sellerId = seller.id;
     sellerCode = seller.code;
     sellerDiscountPercent = seller.discountPercent;
-  }
-
-  // Límite por IP: crear sesiones de Stripe sin límite es una forma barata de
-  // agotar la cuota de la cuenta o de martillar la base de datos con pedidos
-  // `pending_payment` que nunca se pagan.
-  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
-  const allowed = await checkRateLimit(`checkout:${ip}`, 10, 300);
-  if (!allowed) {
-    return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
   }
 
   const validation = await validateCheckoutLines(lines, locale);

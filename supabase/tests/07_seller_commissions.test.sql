@@ -8,7 +8,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(13);
+select plan(18);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures
@@ -25,12 +25,12 @@ values (:'seller_id', 'Ana Vega', 'ANA-VEGA', 1500, 'active');
 insert into orders (id, customer_email, subtotal, grand_total, payment_status,
                     order_status, seller_id, seller_code)
 values (:'order_id', 'buyer@test.com', 10000, 10000, 'paid',
-        'confirmed', :'seller_id', 'ANA-VEGA');
+        'paid', :'seller_id', 'ANA-VEGA');
 
 -- Order without seller
 insert into orders (id, customer_email, subtotal, grand_total, payment_status,
                     order_status)
-values (:'order2_id', 'other@test.com', 5000, 5000, 'paid', 'confirmed');
+values (:'order2_id', 'other@test.com', 5000, 5000, 'paid', 'paid');
 
 -- ---------------------------------------------------------------------------
 -- 1. anon cannot read sellers
@@ -102,8 +102,11 @@ reset role;
 -- ---------------------------------------------------------------------------
 -- 6. accrue_seller_commission creates one commission row
 -- ---------------------------------------------------------------------------
+-- En dos sentencias: dentro de una sola, la subconsulta no vería la fila insertada.
+select accrue_seller_commission(:'order_id') as commission_id \gset
+
 select is(
-  accrue_seller_commission(:'order_id'),
+  :'commission_id'::uuid,
   (select id from seller_commissions where order_id = :'order_id'),
   'accrue_seller_commission returns the new commission id');
 
@@ -160,6 +163,43 @@ select is(
   (select commission_amount from seller_commissions where order_id = :'order_id'),
   1500::bigint,
   'commission = floor(10000 * 1500 / 10000) = 1500 (rounds down)');
+
+-- ---------------------------------------------------------------------------
+-- 12. Reembolso parcial y después total
+-- ---------------------------------------------------------------------------
+update seller_commissions set status = 'paid', paid_at = now() where order_id = :'order_id';
+
+select reverse_seller_commission(:'order_id', false);
+select is(
+  (select status from seller_commissions where order_id = :'order_id'),
+  'needs_review',
+  'partial refund sends the commission to review');
+
+select reverse_seller_commission(:'order_id', true);
+select is(
+  (select status from seller_commissions where order_id = :'order_id'),
+  'reversed',
+  'full refund after a partial one reverses the commission');
+
+select isnt(
+  (select paid_at from seller_commissions where order_id = :'order_id'),
+  null,
+  'reversal keeps paid_at');
+
+-- ---------------------------------------------------------------------------
+-- 13. updated_at lo fija el trigger, no quien escribe
+-- ---------------------------------------------------------------------------
+update sellers set updated_at = '2000-01-01' where id = :'seller_id';
+select is(
+  (select updated_at from sellers where id = :'seller_id'),
+  now(),
+  'sellers.updated_at is maintained by trigger');
+
+update seller_commissions set updated_at = '2000-01-01' where order_id = :'order_id';
+select is(
+  (select updated_at from seller_commissions where order_id = :'order_id'),
+  now(),
+  'seller_commissions.updated_at is maintained by trigger');
 
 select * from finish();
 rollback;

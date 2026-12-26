@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   create: vi.fn(),
   update: vi.fn(() => ({ eq: vi.fn().mockResolvedValue({ error: null }) })),
   resolveSeller: vi.fn(),
+  rateLimit: vi.fn(),
 }));
 vi.mock('@/lib/commerce/checkout', () => ({
   validateCheckoutLines: mocks.validate,
@@ -27,7 +28,7 @@ vi.mock('@/lib/stripe/client', () => ({
 vi.mock('@/lib/supabase/admin', () => ({
   createAdminSupabaseClient: () => ({ from: () => ({ update: mocks.update }) }),
 }));
-vi.mock('@/lib/security/rate-limit', () => ({ checkRateLimit: async () => true }));
+vi.mock('@/lib/security/rate-limit', () => ({ checkRateLimit: mocks.rateLimit }));
 vi.mock('@/lib/security/origin', () => ({ isSameOriginRequest: () => true }));
 vi.mock('@/lib/commerce/seller-code', () => ({
   resolveSellerCode: mocks.resolveSeller,
@@ -47,6 +48,7 @@ function request(extra: Record<string, unknown> = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.rateLimit.mockResolvedValue(true);
   mocks.validate.mockResolvedValue({
     ok: true,
     result: {
@@ -104,6 +106,13 @@ describe('seller checkout attribution', () => {
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: 'invalid_promotion_code' });
     expect(mocks.pending).not.toHaveBeenCalled();
+  });
+
+  it('does not look up seller codes once the IP is rate limited', async () => {
+    mocks.rateLimit.mockResolvedValue(false);
+    const response = await POST(request({ promotionCode: 'ANA-VEGA' }));
+    expect(response.status).toBe(429);
+    expect(mocks.resolveSeller).not.toHaveBeenCalled();
   });
 
   it('still applies GAVIOTA10 exactly as before', async () => {

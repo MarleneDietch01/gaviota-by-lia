@@ -3,8 +3,8 @@ import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth/guards';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { formatMoney, type Cents } from '@/lib/commerce/money';
-import { pendingBalance } from '../commission-math';
-import { ArchiveButton, EditSellerForm, PayBalanceButton, PayCommissionButton } from '../seller-form';
+import { paidThenReversed, pendingBalance } from '../commission-math';
+import { ArchiveButton, EditSellerForm, PayBalanceButton, PayCommissionButton, ReactivateButton, ReviewCommissionButtons } from '../seller-form';
 
 const STATUS_LABELS: Record<string, string> = {
   pending: 'Pendiente',
@@ -19,18 +19,19 @@ export default async function SellerDetailPage({ params }: { params: Promise<{ i
   const db = await createServerSupabaseClient();
 
   const { data: seller } = await (db.from('sellers' as never) as any)
-    .select('id, full_name, code, commission_rate, customer_discount_percent, status, created_at')
+    .select('id, full_name, code, commission_rate, customer_discount_percent, status, notes, created_at')
     .eq('id', id)
     .maybeSingle();
 
   if (!seller) notFound();
 
   const { data: commissions } = await (db.from('seller_commissions' as never) as any)
-    .select('id, order_id, commission_rate, base_amount, commission_amount, status, paid_at, payment_note, created_at')
+    .select('id, order_id, commission_rate, base_amount, commission_amount, status, review_reason, paid_at, payment_note, created_at')
     .eq('seller_id', id)
     .order('created_at', { ascending: false });
 
   const balance = pendingBalance(commissions ?? []);
+  const paidOnRefunded = paidThenReversed(commissions ?? []);
 
   return (
     <div>
@@ -40,12 +41,12 @@ export default async function SellerDetailPage({ params }: { params: Promise<{ i
 
       <section className="mt-6 rounded-sm border border-line bg-white-warm p-4">
         <h2 className="font-semibold">Editar vendedor</h2>
-        <EditSellerForm id={seller.id} name={seller.full_name} commissionRate={seller.commission_rate} customerDiscountPercent={seller.customer_discount_percent} />
-        {seller.status === 'active' && (
-          <div className="mt-3">
-            <ArchiveButton id={seller.id} name={seller.full_name} />
-          </div>
-        )}
+        <EditSellerForm id={seller.id} name={seller.full_name} commissionRate={seller.commission_rate} customerDiscountPercent={seller.customer_discount_percent} notes={seller.notes} />
+        <div className="mt-3">
+          {seller.status === 'active'
+            ? <ArchiveButton id={seller.id} name={seller.full_name} />
+            : <ReactivateButton id={seller.id} name={seller.full_name} />}
+        </div>
       </section>
 
       <section className="mt-6">
@@ -54,6 +55,11 @@ export default async function SellerDetailPage({ params }: { params: Promise<{ i
           <div className="mt-2">
             <PayBalanceButton sellerId={seller.id} name={seller.full_name} />
           </div>
+        )}
+        {paidOnRefunded > 0 && (
+          <p className="mt-2 text-sm text-danger">
+            Ya pagado sobre pedidos reembolsados: {formatMoney(paidOnRefunded, 'USD', 'es-US')}. No se descuenta del saldo automáticamente.
+          </p>
         )}
       </section>
 
@@ -83,10 +89,14 @@ export default async function SellerDetailPage({ params }: { params: Promise<{ i
                   <td className="py-3 pr-4">{formatMoney(c.base_amount as Cents, 'USD', 'es-US')}</td>
                   <td className="py-3 pr-4">{(c.commission_rate / 100).toFixed(2)}%</td>
                   <td className="py-3 pr-4 font-semibold">{formatMoney(c.commission_amount as Cents, 'USD', 'es-US')}</td>
-                  <td className="py-3 pr-4">{STATUS_LABELS[c.status] ?? c.status}</td>
+                  <td className="py-3 pr-4">
+                    {c.status === 'reversed' && c.paid_at ? 'Revertida (ya pagada)' : STATUS_LABELS[c.status] ?? c.status}
+                    {c.status === 'needs_review' && c.review_reason ? <span className="block text-xs text-body">{c.review_reason}</span> : null}
+                  </td>
                   <td className="py-3 pr-4 text-xs text-body">{c.paid_at ? new Date(c.paid_at).toLocaleDateString('es-US') : '—'}</td>
                   <td className="py-3">
                     {c.status === 'pending' && <PayCommissionButton commissionId={c.id} />}
+                    {c.status === 'needs_review' && <ReviewCommissionButtons commissionId={c.id} />}
                   </td>
                 </tr>
               ))}
