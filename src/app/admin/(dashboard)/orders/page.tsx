@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { containsPattern } from '@/lib/supabase/filters';
 import { cents, formatMoney } from '@/lib/commerce/money';
 
 export const metadata = { title: 'Pedidos' };
@@ -12,7 +13,7 @@ type Params = { q?:string; from?:string; to?:string; payment?:string; shipping?:
 export default async function OrdersPage({searchParams}:{searchParams:Promise<Params>}) {
   const p=await searchParams; const page=Math.max(1,Number(p.page)||1); const supabase=await createServerSupabaseClient();
   let query=supabase.from('orders').select('id,order_number,customer_email,grand_total,order_status,payment_status,fulfillment_status,seller_id,seller_code,created_at,payments(status)' as never,{count:'exact'}).order('created_at',{ascending:false}).range((page-1)*PAGE_SIZE,page*PAGE_SIZE-1) as any;
-  if(p.q?.trim()) query=query.or(`order_number.ilike.%${p.q.trim()}%,customer_email.ilike.%${p.q.trim()}%`);
+  if(p.q?.trim()) { const q=containsPattern(p.q.trim()); query=query.or(`order_number.ilike.${q},customer_email.ilike.${q}`); }
   if(p.from) query=query.gte('created_at',new Date(`${p.from}T00:00:00`).toISOString());
   if(p.to) query=query.lte('created_at',new Date(`${p.to}T23:59:59.999`).toISOString());
   if(p.payment) query=query.eq('payment_status',p.payment as never);
