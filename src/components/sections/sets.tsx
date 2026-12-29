@@ -19,42 +19,33 @@ import { localizedHref, pick, type Locale } from '@/lib/i18n';
  * de descuento sin vigencia que este proyecto decidió no replicar.
  */
 /**
- * Foto del kit por idioma: son dos archivos distintos, no la misma imagen
- * traducida por CSS — el flyer en inglés tiene su propio recorte/proporción
- * (1122×1402) porque el texto en inglés es más largo que en español
- * (1254×1254, cuadrado). Ambas ya llevan fondo blanco propio, así que el
- * plinto ya no necesita un color de fondo muestreado (a diferencia de
- * `coleccion-completa.jpg`, que sí lo llevaba).
+ * La misma foto que la ficha del kit, en los dos idiomas: las etiquetas son
+ * bilingües. Es una versión cuadrada, con el fondo ampliado a los lados, para
+ * que llene el marco sin cortar los productos ni dejar franjas.
  */
-const KIT_IMAGE = {
-  es: { src: '/images/gaviota/products/kit.png', width: 1254, height: 1254 },
-  en: { src: '/images/gaviota/products/kit-en.png', width: 1122, height: 1402 },
-} as const;
+const KIT_IMAGE = '/images/gaviota/products/kit-gaviota-completo.jpg';
 
 export async function Sets({ locale }: { locale: Locale }) {
   const c = await getSection('home.kits', locale);
   if (!c) return null;
-
-  const kitImage = KIT_IMAGE[locale];
 
   return (
     <Section tone="powder" labelledBy="sets-title">
       <Container>
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <Reveal className="set-visual frame-arch bg-white-warm">
-            <div className="aspect-[4/3]">
+            <div className="aspect-square">
               <EditorialImage
-                src={kitImage.src}
+                src={KIT_IMAGE}
                 alt={pick(
                   locale,
                   'Gaviota by Lia Stretch Mark & Brightening Kit: stretch mark body oil, hydrating body cream and coconut body scrub',
                   'Kit Anti-Estrías y Aclaración Gaviota by Lia: aceite anti-estrías, crema hidratante y exfoliante de coco',
                 )}
-                width={kitImage.width}
-                height={kitImage.height}
+                width={1200}
+                height={1200}
                 sizes="(min-width: 1024px) 48vw, 100vw"
                 focal="50% 50%"
-                fit="contain"
               />
             </div>
           </Reveal>

@@ -163,12 +163,12 @@ export const RITUAL_NEEDS: readonly RitualNeed[] = [
       en: 'All three steps in one set.',
       es: 'Los tres pasos, en un solo kit.',
     },
-    image: '/images/gaviota/editorial/coleccion-completa.jpg',
-    focal: '50% 52%',
+    image: '/images/gaviota/products/kit-gaviota-completo.jpg',
+    focal: '50% 50%',
     fit: 'contain',
     alt: {
-      en: 'The full Gaviota by Lia product line',
-      es: 'Línea completa de productos Gaviota by Lia',
+      en: 'Gaviota by Lia set: stretch mark body oil, body cream and coconut scrub',
+      es: 'Kit Gaviota by Lia: aceite anti-estrías, crema hidratante y exfoliante de coco',
     },
   },
 ];
