@@ -105,6 +105,7 @@ export const CATEGORIES = [
   { slug: 'cremas-e-hidratacion', en: 'Creams & hydration', es: 'Cremas e hidratación' },
   { slug: 'exfoliacion', en: 'Exfoliation', es: 'Exfoliación' },
   { slug: 'cuidado-masculino', en: "Men's care", es: 'Cuidado masculino' },
+  { slug: 'sets', en: 'Sets', es: 'Kits' },
 ] as const;
 
 export type CategorySlug = (typeof CATEGORIES)[number]['slug'];
@@ -478,7 +479,8 @@ function toProduct(row: ProductRow, supabaseUrl: string): Product {
     images,
     featured: row.featured,
     reviewCount: 0,
-    categorySlug: (row.categories?.slug as CategorySlug) ?? 'aceites-y-serums',
+    // Una categoría creada en la BD sin su entrada en `CATEGORIES` no debe tumbar la ficha.
+    categorySlug: row.categories && isCategorySlug(row.categories.slug) ? row.categories.slug : 'aceites-y-serums',
     needSlugs: NEED_SLUGS_BY_PRODUCT[row.slug] ?? [],
     ingredients: row.ingredients_text ?? undefined,
     precautions: row.precautions ?? undefined,

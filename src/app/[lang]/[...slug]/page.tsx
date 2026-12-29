@@ -82,7 +82,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: pageAlternates(lang, `/${key}`),
     ...socialMeta(lang, `/${key}`, description),
     robots:
-      key === 'track-order' || key === 'journal' || key === 'sets'
+      key === 'track-order' || key === 'journal'
         ? { index: false, follow: true }
         : undefined,
   };

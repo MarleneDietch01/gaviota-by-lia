@@ -194,6 +194,7 @@ const nextConfig: NextConfig = {
         destination: destination as string,
         permanent: true,
       })),
+      { source: '/:lang(en|es)/sets', destination: '/:lang/categories/sets', permanent: true },
       // Catch-alls for any old Shopify collection/page handle not covered
       // above. Must come after the specific redirects: Next.js resolves
       // `redirects()` in array order and stops at the first match, so a

@@ -44,4 +44,14 @@ export const CATEGORY_COPY: Record<CategorySlug, Record<Locale, { title: string;
       description: 'Explora el aceite corporal masculino y el tónico para barba Gaviota by Lia. Consulta ingredientes y uso para tu cuidado diario. Envíos en Estados Unidos.',
     },
   },
+  sets: {
+    en: {
+      title: 'Body Care Sets',
+      description: 'Your complete Gaviota by Lia routine in one set: stretch mark body oil, hydrating body cream and coconut body scrub. U.S. shipping.',
+    },
+    es: {
+      title: 'Kits de cuidado corporal',
+      description: 'Tu rutina Gaviota by Lia completa en un solo kit: aceite anti-estrías, crema hidratante y exfoliante de coco. Envíos en Estados Unidos.',
+    },
+  },
 };

@@ -210,7 +210,7 @@ export function SavedList({
                 {product.name}
               </Link>
               <p className="mt-1 text-sm text-body">
-                {product.sizeLabel} · {formatMoney(product.price, 'USD', locale === 'es' ? 'es-US' : 'en-US')}
+                {product.sizeLabel ? `${product.sizeLabel} · ` : ''}{formatMoney(product.price, 'USD', locale === 'es' ? 'es-US' : 'en-US')}
               </p>
               {kind === 'cart' ? (
                 <p className="mt-2 text-sm font-semibold text-ink">

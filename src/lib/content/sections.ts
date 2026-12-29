@@ -88,7 +88,7 @@ const DEFAULTS_ES: Record<string, ContentSection> = {
     title: 'Tu rutina completa, en un solo kit.',
     subtitle: 'Los tres pasos juntos, listos para empezar.',
     buttonLabel: 'Ver los kits',
-    buttonUrl: '/sets',
+    buttonUrl: '/categories/sets',
     status: 'active',
   },
 
@@ -171,7 +171,7 @@ const DEFAULTS_EN: Record<string, ContentSection> = {
   'home.needs': { key: 'home.needs', eyebrow: 'Find your ritual', title: 'What does your skin need today?', subtitle: 'Every skin is different. Start with what you want to care for today.', status: 'active' },
   'home.campaign': { key: 'home.campaign', eyebrow: 'Coconut Body Scrub', title: 'Softness, made into a ritual.', body: 'Fine coconut granules and an irresistible scent turn two minutes in the shower into your favorite moment of the day.', buttonLabel: 'Discover the product', buttonUrl: '/products/exfoliante-de-coco', status: 'active' },
   'home.ritual': { key: 'home.ritual', eyebrow: 'Three steps', title: 'Your ritual starts here.', subtitle: 'It does not have to be complicated to feel special.', status: 'active' },
-  'home.kits': { key: 'home.kits', eyebrow: 'Sets', title: 'Your complete routine, in one set.', subtitle: 'All three steps, ready when you are.', buttonLabel: 'Shop sets', buttonUrl: '/sets', status: 'active' },
+  'home.kits': { key: 'home.kits', eyebrow: 'Sets', title: 'Your complete routine, in one set.', subtitle: 'All three steps, ready when you are.', buttonLabel: 'Shop sets', buttonUrl: '/categories/sets', status: 'active' },
   'home.story': { key: 'home.story', eyebrow: 'Our story', title: 'Dominican beauty, made into ritual.', body: 'Gaviota by Lia was founded by Dominican creator Marlene Dietsch with one belief: caring for your skin should feel like a moment for yourself, never another chore.', buttonLabel: 'Read our story', buttonUrl: '/our-story', status: 'active' },
   'home.community': { key: 'home.community', eyebrow: 'Community', title: 'This is Gaviota.', subtitle: 'Different skin, different tones, different bodies. Everyone deserves thoughtful care.', status: 'active' },
   'home.newsletter': { key: 'home.newsletter', eyebrow: 'Newsletter', title: 'Join our community', body: 'Get new releases, rituals, and launches before anyone else.', status: 'active' },

@@ -133,8 +133,10 @@ export default async function ProductPage({ params }: Props) {
                 className="hero-rise text-xl font-semibold lg:mt-6"
                 style={{ '--rise-delay': '220ms' } as React.CSSProperties}
               >
-                {formatMoney(product.price, 'USD', lang === 'es' ? 'es-US' : 'en-US')}{' '}
-                <span className="text-sm font-normal text-muted">· {product.sizeLabel}</span>
+                {formatMoney(product.price, 'USD', lang === 'es' ? 'es-US' : 'en-US')}
+                {product.sizeLabel ? (
+                  <span className="text-sm font-normal text-muted"> · {product.sizeLabel}</span>
+                ) : null}
               </p>
               {/* Junto al precio va el dato que decide la compra: cómo y cada
                   cuánto se usa. Antes había aquí "Añade tu producto a la bolsa

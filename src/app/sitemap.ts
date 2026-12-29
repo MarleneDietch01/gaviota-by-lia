@@ -4,8 +4,8 @@ import { locales, pageAlternates } from '@/lib/i18n';
 import { getSiteUrl } from '@/lib/site-url';
 
 /**
- * Only published, indexable pages. Journal and sets are placeholders with
- * noindex until their content is ready. Policies help shoppers evaluate the
+ * Only published, indexable pages. Journal is a placeholder with noindex
+ * until its content is ready. Policies help shoppers evaluate the
  * store. No invented lastModified: deployments aren't content updates.
  */
 const STATIC_PATHS = [

@@ -156,7 +156,7 @@ export const RITUAL_NEEDS: readonly RitualNeed[] = [
     },
   },
   {
-    href: '/sets',
+    href: '/categories/sets',
     title: { en: 'Complete routine', es: 'Rutina completa' },
     body: {
       en: 'All three steps in one set.',

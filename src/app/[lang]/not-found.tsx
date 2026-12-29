@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 const LINKS = [
   { href: '/shop', label: 'Shop · Tienda' },
-  { href: '/sets', label: 'Sets · Kits' },
+  { href: '/categories/sets', label: 'Sets · Kits' },
   { href: '/contact', label: 'Contact · Contacto' },
 ];
 

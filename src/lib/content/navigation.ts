@@ -23,7 +23,7 @@ export function label(item: NavItem, locale: Locale): string {
 export const PRIMARY_NAV: readonly NavItem[] = [
   { href: '/shop', en: 'Shop', es: 'Tienda' },
   { href: '/rituals', en: 'Rituals', es: 'Rituales' },
-  { href: '/sets', en: 'Sets', es: 'Kits' },
+  { href: '/categories/sets', en: 'Sets', es: 'Kits' },
   { href: '/our-story', en: 'Our story', es: 'Nuestra historia' },
 ];
 
