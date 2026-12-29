@@ -150,10 +150,10 @@ const LEGACY_IMAGE: Record<string, { path: string; alt: string; width: number; h
     height: 1254,
   },
   'crema-hidratante': {
-    path: '/images/gaviota/products/crema-hidratante-studio.jpg',
-    alt: 'Tarro de la Crema Hidratante Gaviota by Lia de 236 mL',
-    width: 1200,
-    height: 1200,
+    path: '/images/gaviota/products/crema-hidratante-251.jpg',
+    alt: 'Tarro de la Crema Hidratante Gaviota by Lia de 251 mL',
+    width: 1024,
+    height: 1280,
   },
   'serum-vellos-encarnados': {
     path: '/images/gaviota/products/serum-vellos-encarnados-studio.jpg',
@@ -289,7 +289,7 @@ const ENGLISH: Record<
   'crema-hidratante': {
     name: 'Hydrating Body Cream',
     shortDescription: 'Deep, fast-absorbing hydration for everyday softness.',
-    imageAlt: '8 fl oz Gaviota by Lia Hydrating Body Cream jar',
+    imageAlt: '8.5 fl oz Gaviota by Lia Hydrating Body Cream jar',
     precautions: 'Keep out of reach of children. In case of irritation, discontinue use. Avoid contact with eyes. External use.',
     usageInstructions: 'Apply a moderate amount to the area to be treated, massaging gently in a circular motion until completely absorbed by the skin. It is recommended to use at night.',
   },
@@ -326,8 +326,8 @@ const ENGLISH: Record<
  * `LEGACY_IMAGE` o de Storage. Hoy no existe un flujo en /admin para subir una
  * foto por idioma, así que este mapa es la única fuente del packshot inglés.
  *
- * `serum-vellos-encarnados` no tiene versión en inglés todavía: en `en` cae a
- * la foto en español con el `imageAlt` de `ENGLISH`.
+ * `serum-vellos-encarnados` y `crema-hidratante` (etiqueta bilingüe) no tienen
+ * versión en inglés: en `en` caen a la foto principal con el `imageAlt` de `ENGLISH`.
  *
  * Solo cubre la foto PRINCIPAL. Si algún producto llega a tener varias fotos de
  * Storage, las secundarias seguirían en español — no ocurre hoy (ninguno pasa
@@ -336,7 +336,6 @@ const ENGLISH: Record<
 const ENGLISH_IMAGE: Record<string, { path: string; width: number; height: number }> = {
   'aceite-anti-estrias': { path: '/images/gaviota/products/aceite-anti-estrias-en.png', width: 1254, height: 1254 },
   'exfoliante-de-coco': { path: '/images/gaviota/products/exfoliante-de-coco-251-en.png', width: 1254, height: 1254 },
-  'crema-hidratante': { path: '/images/gaviota/products/crema-hidratante-en.png', width: 1254, height: 1254 },
   'aceite-anti-estrias-masculino': { path: '/images/gaviota/products/aceite-anti-estrias-masculino-en.png', width: 1254, height: 1254 },
   'tonico-para-barba': { path: '/images/gaviota/products/tonico-para-barba-en.png', width: 1254, height: 1254 },
 };
