@@ -147,3 +147,28 @@ describe('seller checkout attribution', () => {
     expect(session.payment_intent_data.metadata).toMatchObject({ seller_id: 'seller-1' });
   });
 });
+
+describe('product photos on the Stripe payment page', () => {
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+  const uploaded = 'https://project.supabase.co/storage/v1/object/public/product-images/cream/main.jpg';
+
+  it.each([
+    ['keeps the address of a photo uploaded from the panel', uploaded, uploaded],
+    ['completes the address of a photo shipped with the site', '/images/scrub.jpg', new URL('/images/scrub.jpg', siteUrl).href],
+  ])('%s', async (_name, imageUrl, expected) => {
+    mocks.validate.mockResolvedValue({
+      ok: true,
+      result: {
+        subtotal: 4000,
+        items: [{
+          productId: 'product', variantId: 'variant', slug: 'cream',
+          name: 'Cream', unitPrice: 4000, quantity: 1, imageUrl,
+        }],
+      },
+    });
+    const response = await POST(request());
+    expect(response.status).toBe(200);
+    const session = mocks.create.mock.calls[0]![0];
+    expect(session.line_items[0].price_data.product_data.images).toEqual([expected]);
+  });
+});

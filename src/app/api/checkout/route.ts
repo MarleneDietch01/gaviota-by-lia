@@ -174,7 +174,8 @@ export async function POST(request: NextRequest) {
         unit_amount: item.unitPrice,
         product_data: {
           name: item.name,
-          images: [`${siteUrl}${item.imageUrl}`],
+          // Relativa si la foto viene con el sitio; ya absoluta si se subió desde el panel.
+          images: [new URL(item.imageUrl, siteUrl).href],
         },
       },
     })),
