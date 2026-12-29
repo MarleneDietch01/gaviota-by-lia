@@ -6,12 +6,12 @@ import type { Locale } from '@/lib/i18n';
 export const CATEGORY_COPY: Record<CategorySlug, Record<Locale, { title: string; description: string }>> = {
   'aceites-y-serums': {
     en: {
-      title: 'Body Oils & Ingrown Hair Serum',
-      description: 'Explore stretch mark body oils for soft, luminous-looking skin and serum for your post-hair-removal routine. Dominican body care with U.S. shipping.',
+      title: 'Stretch Mark Body Oils',
+      description: 'Explore stretch mark body oils for women and men, for soft, luminous-looking skin. Dominican body care with U.S. shipping.',
     },
     es: {
-      title: 'Aceites corporales y sérum post-depilación',
-      description: 'Descubre aceites para estrías y sérum para tu rutina post-depilación. Cuidado corporal dominicano para una piel suave, con envíos en Estados Unidos.',
+      title: 'Aceites corporales para estrías',
+      description: 'Descubre los aceites para estrías para mujer y hombre. Cuidado corporal dominicano para una piel suave, con envíos en Estados Unidos.',
     },
   },
   'cremas-e-hidratacion': {

@@ -101,7 +101,7 @@ export interface Product {
 }
 
 export const CATEGORIES = [
-  { slug: 'aceites-y-serums', en: 'Oils & serums', es: 'Aceites y sérums' },
+  { slug: 'aceites-y-serums', en: 'Body oils', es: 'Aceites corporales' },
   { slug: 'cremas-e-hidratacion', en: 'Creams & hydration', es: 'Cremas e hidratación' },
   { slug: 'exfoliacion', en: 'Exfoliation', es: 'Exfoliación' },
   { slug: 'cuidado-masculino', en: "Men's care", es: 'Cuidado masculino' },

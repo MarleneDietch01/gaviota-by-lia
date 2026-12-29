@@ -58,7 +58,7 @@ export const DEFAULT_SOCIAL_IMAGE: SocialImage = {
   url: '/images/gaviota/og/default.jpg',
   width: 1200,
   height: 630,
-  alt: 'Gaviota by Lia body care collection: stretch mark oil, coconut scrub, hydrating cream and ingrown hair serum',
+  alt: 'Gaviota by Lia body care collection: stretch mark oil, coconut scrub, hydrating cream and beard tonic',
 };
 
 /**

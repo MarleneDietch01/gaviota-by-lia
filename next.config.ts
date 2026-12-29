@@ -99,8 +99,8 @@ const legacyRedirects = [
   ['/collections/all', '/shop'],
   ['/collections/productos', '/shop'],
   ['/collections/frontpage', '/shop'],
-  ['/collections/kits', '/sets'],
-  ['/kits', '/sets'],
+  ['/collections/kits', '/categories/sets'],
+  ['/kits', '/categories/sets'],
   ['/routine', '/rituals'],
   ['/account/favorites', '/wishlist'],
   ['/policies/shipping-policy', '/shipping-policy'],
@@ -112,11 +112,7 @@ const legacyRedirects = [
   // El handle original de la Crema Hidratante era, literalmente, "new".
   ['/products/new', '/products/crema-hidratante'],
   ['/products/aceite-masculino-anti-estrias', '/products/aceite-anti-estrias-masculino'],
-  // Was pointing at '/products/kit-rutina-completa', a slug that never
-  // existed in the catalog — confirmed 404 in production. The kit isn't sold
-  // as its own product page; '/sets' is the real destination for kit/routine
-  // shoppers.
-  ['/products/kit-anti-estrias-y-aclaracion', '/sets'],
+  ['/products/kit-anti-estrias-y-aclaracion', '/products/kit-gaviota-completo'],
   // Discontinued — removed from the catalog entirely (owner decision).
   ['/products/sunscreen', '/shop'],
   // Used to point at /track-order, but that page is a placeholder — no order
@@ -129,7 +125,8 @@ const legacyRedirects = [
   // URL percent-encoded ilegible e incompartible.
   [
     '/products/%F0%9D%90%88%F0%9D%90%8D%F0%9D%90%86%F0%9D%90%91%F0%9D%90%8E%F0%9D%90%96%F0%9D%90%8D-%F0%9D%90%87%F0%9D%90%80%F0%9D%90%88%F0%9D%90%91-%F0%9D%90%92%F0%9D%90%84%F0%9D%90%91%F0%9D%90%94%F0%9D%90%8C',
-    '/products/serum-vellos-encarnados',
+    // El sérum se retiró de la venta (decisión de la propietaria, dic 2026).
+    '/shop',
   ],
 ];
 

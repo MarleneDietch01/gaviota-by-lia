@@ -30,7 +30,7 @@ export const PRIMARY_NAV: readonly NavItem[] = [
 /** Categorías: solo en el drawer, donde hay sitio para la lista larga. */
 export const CATEGORY_NAV: readonly NavItem[] = [
   { href: '/shop', en: 'All products', es: 'Todos los productos' },
-  { href: '/categories/aceites-y-serums', en: 'Oils & serums', es: 'Aceites y sérums' },
+  { href: '/categories/aceites-y-serums', en: 'Body oils', es: 'Aceites corporales' },
   { href: '/categories/cremas-e-hidratacion', en: 'Creams & hydration', es: 'Cremas e hidratación' },
   { href: '/categories/exfoliacion', en: 'Exfoliation', es: 'Exfoliación' },
   { href: '/ingredients', en: 'Ingredients', es: 'Ingredientes' },

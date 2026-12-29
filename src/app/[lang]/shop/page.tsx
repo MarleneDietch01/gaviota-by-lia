@@ -9,7 +9,7 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 export async function generateMetadata({ params }: PageProps<'/[lang]/shop'>): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
-  const description = pick(lang, 'Shop Dominican body oils, coconut scrub, hydrating cream and ingrown hair serum. Gaviota by Lia body care with shipping within the USA.', 'Compra aceites corporales, exfoliante de coco, crema hidratante y sérum post-depilación. Cuidado corporal dominicano con envíos en Estados Unidos.');
+  const description = pick(lang, 'Shop Dominican body oils, coconut scrub, hydrating cream and beard tonic. Gaviota by Lia body care with shipping within the USA.', 'Compra aceites corporales, exfoliante de coco, crema hidratante y tónico para barba. Cuidado corporal dominicano con envíos en Estados Unidos.');
   return {
     title: pick(lang, 'Shop Body Care', 'Tienda de cuidado corporal'),
     description,

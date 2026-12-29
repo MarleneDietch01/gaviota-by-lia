@@ -24,8 +24,8 @@ export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Prom
   const title = pick(lang, 'Dominican Body Care in the USA', 'Cuidado corporal dominicano en EE. UU.');
   const description = pick(
     lang,
-    'Shop Dominican body care: stretch mark oils, coconut body scrub, hydrating cream and ingrown hair serum. Shipping within the United States.',
-    'Compra cuidado corporal dominicano: aceites para estrías, exfoliante de coco, crema hidratante y sérum post-depilación. Envíos en Estados Unidos.',
+    'Shop Dominican body care: stretch mark oils, coconut body scrub, hydrating cream and beard tonic. Shipping within the United States.',
+    'Compra cuidado corporal dominicano: aceites para estrías, exfoliante de coco, crema hidratante y tónico para barba. Envíos en Estados Unidos.',
   );
   return {
     metadataBase: new URL(getSiteUrl()),

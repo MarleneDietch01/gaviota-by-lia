@@ -141,18 +141,19 @@ export const RITUAL_NEEDS: readonly RitualNeed[] = [
     },
   },
   {
-    href: '/products/serum-vellos-encarnados',
-    title: { en: 'Ingrown hair care', es: 'Vellos encarnados' },
+    href: '/products/tonico-para-barba',
+    title: { en: 'Beard care', es: 'Cuidado de la barba' },
     body: {
-      en: 'Thoughtful care after hair removal.',
-      es: 'Cuidado después de la depilación.',
+      en: 'Conditions, softens and helps tame your beard.',
+      es: 'Acondiciona, suaviza y ayuda a dominar la barba.',
     },
-    image: '/images/gaviota/products/serum-vellos-encarnados-studio.jpg',
+    image: '/images/gaviota/products/tonico-para-barba-studio.jpg',
+    imageEn: '/images/gaviota/products/tonico-para-barba-en.png',
     focal: '50% 50%',
     fit: 'contain',
     alt: {
-      en: 'Gaviota by Lia ingrown hair serum bottle',
-      es: 'Frasco del sérum para vellos encarnados Gaviota by Lia',
+      en: 'Gaviota by Lia Beard Tonic spray bottle',
+      es: 'Frasco del Tónico Para Barba Gaviota by Lia',
     },
   },
   {
