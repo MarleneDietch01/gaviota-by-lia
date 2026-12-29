@@ -1,18 +1,17 @@
 /**
- * Ejecuta SQL contra el proyecto Supabase enlazado.
+ * Ejecuta SQL contra la base de `DATABASE_URL` (.env.local).
  *
  *   node scripts/db-remote.mjs seed          -> carga supabase/seed/dev.sql
  *   node scripts/db-remote.mjs seed:prod     -> carga supabase/seed/prod.sql (idempotente, apto para producción)
- *   node scripts/db-remote.mjs test          -> ejecuta las pruebas pgTAP
  *   node scripts/db-remote.mjs sql "SELECT 1"
  *
- * Existe porque `supabase test db` solo apunta al stack LOCAL, y en esta máquina
- * no hay Docker. Contra la nube hay que hablar con Postgres directamente.
+ * .env.local debe apuntar a la base de pruebas (stack local en Docker). `seed` se
+ * niega a correr contra un host remoto. Las pruebas pgTAP van aparte, con
+ * `npm run db:test` (`supabase test db`), que solo toca el stack local.
  */
 import { config } from 'dotenv';
 import pg from 'pg';
-import { readFile, readdir } from 'node:fs/promises';
-import path from 'node:path';
+import { readFile } from 'node:fs/promises';
 
 config({ path: '.env.local' });
 
@@ -55,7 +54,11 @@ if (mode === 'seed' && !isLocalDatabase(url) && process.env.ALLOW_REMOTE_DEV_SEE
   process.exit(1);
 }
 
-const client = new pg.Client({ connectionString: url, ssl: { rejectUnauthorized: false } });
+// El Postgres del stack local no habla SSL; el de la nube lo exige.
+const client = new pg.Client({
+  connectionString: url,
+  ssl: isLocalDatabase(url) ? false : { rejectUnauthorized: false },
+});
 await client.connect();
 
 try {
@@ -67,43 +70,11 @@ try {
     const sql = await readFile('supabase/seed/prod.sql', 'utf8');
     await client.query(sql);
     console.log('✓ Catálogo de producción cargado (o ya estaba, es idempotente)');
-  } else if (mode === 'test') {
-    // pgTAP vive en el esquema `extensions` de Supabase.
-    await client.query('create extension if not exists pgtap with schema extensions');
-
-    const dir = 'supabase/tests';
-    const files = (await readdir(dir)).filter((f) => f.endsWith('.sql')).sort();
-
-    let ok = 0;
-    let failed = 0;
-
-    for (const file of files) {
-      const sql = await readFile(path.join(dir, file), 'utf8');
-      // Cada archivo ya trae su propio begin/rollback.
-      const result = await client.query(sql);
-      const rows = result.flat ? result : [result];
-      const lines = rows
-        .flatMap((r) => (r && r.rows ? r.rows : []))
-        .map((r) => Object.values(r)[0])
-        .filter((v) => typeof v === 'string');
-
-      for (const line of lines) {
-        if (line.startsWith('ok ')) ok += 1;
-        else if (line.startsWith('not ok ')) {
-          failed += 1;
-          console.log(`  ✗ ${line}`);
-        }
-      }
-      console.log(`  ${file}`);
-    }
-
-    console.log(`\n${failed === 0 ? '✓' : '✗'} pgTAP: ${ok} correctas, ${failed} fallidas`);
-    if (failed > 0) process.exitCode = 1;
   } else if (mode === 'sql') {
     const result = await client.query(process.argv[3]);
     console.table(result.rows);
   } else {
-    console.error('Uso: node scripts/db-remote.mjs [seed|seed:prod|test|sql "..."]');
+    console.error('Uso: node scripts/db-remote.mjs [seed|seed:prod|sql "..."]');
     process.exitCode = 1;
   }
 } finally {

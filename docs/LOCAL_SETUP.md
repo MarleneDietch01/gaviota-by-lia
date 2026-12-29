@@ -10,28 +10,9 @@ en esta fase.
 `supabase start` levanta el stack completo en contenedores. Sin un motor de
 contenedores no arranca.
 
-**Estado verificado en esta máquina el 3 de agosto de 2026:**
-
-| Comprobación | Resultado |
-|---|---|
-| Node.js | ✅ v20.19.0 |
-| npm | ✅ 11.2.0 |
-| Supabase CLI | ✅ 2.111.0 (dependencia de desarrollo) |
-| Virtualización de hardware | ✅ habilitada |
-| WSL | ✅ versión 2 por defecto |
-| Distribución WSL instalada | ⚠️ ninguna |
-| **Docker / Podman** | ❌ **no instalado** |
-| Permisos de administrador | ❌ la sesión actual no es de administrador |
-| RAM | ✅ 15,8 GB |
-| Espacio libre en C: | ⚠️ 15,4 GB |
-
-Error exacto devuelto por `npx supabase start`:
-
-```
-LegacyDockerLifecycleInspectError: failed to inspect container health:
-docker: command not found (podman also not found)
-— install Docker Desktop or Podman and ensure it is on PATH
-```
+**Estado verificado en esta máquina el 29 de diciembre de 2026:** Docker Desktop
+instalado, con sus datos en `D:\Docker`, y el stack del proyecto funcionando con
+las 32 migraciones aplicadas. Basta con abrir Docker Desktop.
 
 ### Instalación de Docker Desktop
 
@@ -49,10 +30,9 @@ Después:
 3. Cerrar y reabrir la terminal para que `docker` entre en el `PATH`.
 4. Comprobar: `docker info`
 
-**Sobre el espacio en disco.** Quedan 15,4 GB libres en `C:`. Docker Desktop
-ocupa unos 3 GB y las imágenes del stack de Supabase entre 5 y 8 GB más. Entra,
-pero con poco margen. Si el espacio se queda corto, se puede mover el disco
-virtual de WSL a otra unidad desde *Settings → Resources → Disk image location*.
+**Sobre el espacio en disco.** Las imágenes de Supabase ocupan entre 5 y 8 GB. Si
+`C:` va justo, mueve el disco virtual desde *Settings → Resources → Disk image
+location*.
 
 **Alternativa sin Docker Desktop.** Podman también funciona y es más ligero:
 
@@ -79,13 +59,13 @@ npm run db:status     # confirma las claves reales y contrástalas con .env.loca
 Aplicar migraciones y seeds:
 
 ```bash
-npm run db:reset      # 18 migraciones + seeds de desarrollo
+npm run db:reset      # migraciones + seeds de desarrollo
 ```
 
 Verificar:
 
 ```bash
-npm run db:test       # 82 aserciones pgTAP
+npm run db:test       # 115 aserciones pgTAP
 npm run db:lint       # lint de base de datos, nivel error
 npm run db:types      # genera src/types/database.types.ts
 ```
@@ -96,18 +76,33 @@ O todo de una vez:
 npm run db:verify     # reset + test + lint
 ```
 
+### Pruebas y producción van separadas
+
+| Archivo | Apunta a | Quién lo lee |
+|---|---|---|
+| `.env.local` | Base local en Docker, Stripe en modo de prueba, sin clave de Resend | Next, scripts |
+| `.env.test.local` | Base local | Vitest |
+| `.env.prod.local` | **Producción** | Nadie automáticamente: hay que cargarlo a propósito |
+
+Git ignora los tres. `npm run db:setup` reescribe `.env.local` con las claves de
+la nube: no lo ejecutes sobre el entorno de pruebas.
+
+Stripe no puede avisar a `localhost` por sí solo. Sin Stripe CLI reenviando los
+eventos a `/api/webhooks/stripe`, un pedido de prueba pagado se queda en
+`pending_payment` y no descuenta stock ni genera comisión.
+
 ---
 
 ## 3. Servicios locales
 
 | Servicio | URL | Uso |
 |---|---|---|
-| API (PostgREST + GoTrue) | http://127.0.0.1:54321 | `NEXT_PUBLIC_SUPABASE_URL` |
-| PostgreSQL | `postgresql://postgres:postgres@127.0.0.1:54322/postgres` | Conexión directa |
-| **Studio** | **http://127.0.0.1:54323** | Panel visual de la base de datos |
-| **Mailpit** | **http://127.0.0.1:54324** | Captura TODO el correo saliente |
-| Storage (S3) | http://127.0.0.1:54321/storage/v1 | Buckets |
-| Analytics | http://127.0.0.1:54327 | Logs |
+| API (PostgREST + GoTrue) | http://127.0.0.1:54821 | `NEXT_PUBLIC_SUPABASE_URL` |
+| PostgreSQL | `postgresql://postgres:postgres@127.0.0.1:54822/postgres` | Conexión directa |
+| **Studio** | **http://127.0.0.1:54823** | Panel visual de la base de datos |
+| **Mailpit** | **http://127.0.0.1:54824** | Captura TODO el correo saliente |
+| Storage (S3) | http://127.0.0.1:54821/storage/v1 | Buckets |
+| Analytics | http://127.0.0.1:54827 | Logs |
 
 Mailpit es especialmente útil aquí: permite revisar las plantillas de correo
 transaccional de la Fase 5 sin clave de Resend y sin enviar nada real.
@@ -138,7 +133,7 @@ completamente limpia.
 
 | Suite | Comando | Qué prueba |
 |---|---|---|
-| **pgTAP** (82 aserciones) | `npm run db:test` | Restricciones, funciones y RLS **a nivel de motor**, cambiando de rol con `set local role` |
+| **pgTAP** (115 aserciones) | `npm run db:test` | Restricciones, funciones y RLS **a nivel de motor**, cambiando de rol con `set local role` |
 | **Vitest** (42 pruebas) | `npm run test:rls` | Las mismas políticas **a través de PostgREST**, que es el camino real de la aplicación |
 
 No son redundantes. PostgREST introduce matices propios: una política que filtra
@@ -150,7 +145,7 @@ Vitest, que la aplicación la recibe como espera.
 
 ## 6. Compatibilidad con Supabase Cloud
 
-Las 18 migraciones son SQL estándar y se aplican tal cual a un proyecto de
+Las migraciones son SQL estándar y se aplican tal cual a un proyecto de
 producción. Precauciones ya tomadas:
 
 - Las extensiones se instalan en el esquema `extensions`, como hace Supabase Cloud.

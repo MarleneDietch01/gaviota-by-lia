@@ -57,13 +57,17 @@ import type { NextConfig } from 'next';
  */
 const isDev = process.env.NODE_ENV === 'development';
 
+// Supabase local (`supabase start`) sirve la API y Storage por HTTP en este
+// puerto. Solo en desarrollo: sin esto el navegador bloquea sus peticiones.
+const localSupabase = isDev ? ' http://127.0.0.1:54821' : '';
+
 const cspDirectives = [
   `default-src 'self'`,
   `script-src 'self' 'unsafe-inline' https://js.stripe.com https://www.googletagmanager.com${isDev ? " 'unsafe-eval'" : ''}`,
   `style-src 'self' 'unsafe-inline'`,
-  `img-src 'self' blob: data: https://*.supabase.co`,
+  `img-src 'self' blob: data: https://*.supabase.co${localSupabase}`,
   `font-src 'self' data:`,
-  `connect-src 'self' https://api.stripe.com https://*.supabase.co https://*.google-analytics.com`,
+  `connect-src 'self' https://api.stripe.com https://*.supabase.co https://*.google-analytics.com${localSupabase}`,
   `frame-src 'self' https://js.stripe.com`,
   `object-src 'none'`,
   `base-uri 'self'`,

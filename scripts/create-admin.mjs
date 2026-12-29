@@ -94,7 +94,12 @@ if (existing) {
   console.log(`Usuario creado (${userId}).`);
 }
 
-const client = new pg.Client({ connectionString: databaseUrl, ssl: { rejectUnauthorized: false } });
+// El Postgres del stack local no habla SSL; el de la nube lo exige.
+const isLocal = ['localhost', '127.0.0.1', '::1'].includes(new URL(databaseUrl).hostname);
+const client = new pg.Client({
+  connectionString: databaseUrl,
+  ssl: isLocal ? false : { rejectUnauthorized: false },
+});
 await client.connect();
 try {
   await client.query(`update public.profiles set role = 'super_admin' where id = $1`, [userId]);

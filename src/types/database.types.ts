@@ -1084,8 +1084,8 @@ export type Database = {
           focal_y: number
           height: number
           id: string
-          is_primary: boolean
           image_role: string
+          is_primary: boolean
           locale: string
           product_id: string
           sort_order: number
@@ -1100,8 +1100,8 @@ export type Database = {
           focal_y?: number
           height: number
           id?: string
-          is_primary?: boolean
           image_role?: string
+          is_primary?: boolean
           locale?: string
           product_id: string
           sort_order?: number
@@ -1116,8 +1116,8 @@ export type Database = {
           focal_y?: number
           height?: number
           id?: string
-          is_primary?: boolean
           image_role?: string
+          is_primary?: boolean
           locale?: string
           product_id?: string
           sort_order?: number
@@ -1484,70 +1484,59 @@ export type Database = {
           },
         ]
       }
-      /**
-       * Hand-written until `npm run db:types` can be run against a local stack.
-       * Regenerate with `npm run db:types` once the migration is applied locally.
-       */
       seller_commissions: {
         Row: {
-          id: string
-          seller_id: string
-          order_id: string
-          base_kind: string
           base_amount: number
-          commission_rate: number
+          base_kind: string
           commission_amount: number
-          status: string
-          review_reason: string | null
+          commission_rate: number
+          created_at: string
+          id: string
+          order_id: string
           paid_at: string | null
           paid_by: string | null
           payment_note: string | null
           reversed_at: string | null
-          created_at: string
+          review_reason: string | null
+          seller_id: string
+          status: string
           updated_at: string
         }
         Insert: {
-          id?: string
-          seller_id: string
-          order_id: string
-          base_kind: string
           base_amount: number
-          commission_rate: number
+          base_kind: string
           commission_amount: number
-          status?: string
-          review_reason?: string | null
+          commission_rate: number
+          created_at?: string
+          id?: string
+          order_id: string
           paid_at?: string | null
           paid_by?: string | null
           payment_note?: string | null
           reversed_at?: string | null
-          created_at?: string
+          review_reason?: string | null
+          seller_id: string
+          status?: string
           updated_at?: string
         }
         Update: {
-          id?: string
-          seller_id?: string
-          order_id?: string
-          base_kind?: string
           base_amount?: number
-          commission_rate?: number
+          base_kind?: string
           commission_amount?: number
-          status?: string
-          review_reason?: string | null
+          commission_rate?: number
+          created_at?: string
+          id?: string
+          order_id?: string
           paid_at?: string | null
           paid_by?: string | null
           payment_note?: string | null
           reversed_at?: string | null
-          created_at?: string
+          review_reason?: string | null
+          seller_id?: string
+          status?: string
           updated_at?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "seller_commissions_seller_id_fkey"
-            columns: ["seller_id"]
-            isOneToOne: false
-            referencedRelation: "sellers"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "seller_commissions_order_id_fkey"
             columns: ["order_id"]
@@ -1562,44 +1551,47 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "seller_commissions_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "sellers"
+            referencedColumns: ["id"]
+          },
         ]
       }
-      /**
-       * Hand-written until `npm run db:types` can be run against a local stack.
-       * Regenerate with `npm run db:types` once the migration is applied locally.
-       */
       sellers: {
         Row: {
-          id: string
-          full_name: string
           code: string
           commission_rate: number
-          customer_discount_percent: number | null
-          status: Database["public"]["Enums"]["entity_status"]
-          notes: string | null
           created_at: string
+          customer_discount_percent: number | null
+          full_name: string
+          id: string
+          notes: string | null
+          status: Database["public"]["Enums"]["entity_status"]
           updated_at: string
         }
         Insert: {
-          id?: string
-          full_name: string
           code: string
           commission_rate: number
-          customer_discount_percent?: number | null
-          status?: Database["public"]["Enums"]["entity_status"]
-          notes?: string | null
           created_at?: string
+          customer_discount_percent?: number | null
+          full_name: string
+          id?: string
+          notes?: string | null
+          status?: Database["public"]["Enums"]["entity_status"]
           updated_at?: string
         }
         Update: {
-          id?: string
-          full_name?: string
           code?: string
           commission_rate?: number
-          customer_discount_percent?: number | null
-          status?: Database["public"]["Enums"]["entity_status"]
-          notes?: string | null
           created_at?: string
+          customer_discount_percent?: number | null
+          full_name?: string
+          id?: string
+          notes?: string | null
+          status?: Database["public"]["Enums"]["entity_status"]
           updated_at?: string
         }
         Relationships: []
@@ -1754,10 +1746,9 @@ export type Database = {
       }
     }
     Functions: {
-      /** Hand-written — regenerate with `npm run db:types`. */
       accrue_seller_commission: {
         Args: { p_order_id: string }
-        Returns: string | null
+        Returns: string
       }
       adjust_inventory: {
         Args: {
@@ -1795,9 +1786,8 @@ export type Database = {
         Args: { p_order_id?: string; p_quantity: number; p_variant_id: string }
         Returns: undefined
       }
-      /** Hand-written — regenerate with `npm run db:types`. */
       reverse_seller_commission: {
-        Args: { p_order_id: string; p_full: boolean }
+        Args: { p_full: boolean; p_order_id: string }
         Returns: undefined
       }
     }

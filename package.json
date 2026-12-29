@@ -23,7 +23,7 @@
     "db:stop:clean": "supabase stop --no-backup",
     "db:status": "supabase status",
     "db:reset": "supabase db reset",
-    "db:test": "node scripts/db-remote.mjs test",
+    "db:test": "supabase test db --local",
     "db:lint": "supabase db lint --level error",
     "db:types": "supabase gen types typescript --local > src/types/database.types.ts",
     "db:diff": "supabase db diff",
