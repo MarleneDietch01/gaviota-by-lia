@@ -36,7 +36,8 @@ const request = () => new NextRequest('https://example.com/api/webhooks/stripe',
 });
 
 beforeEach(() => {
-  vi.clearAllMocks(); mocks.writes.length = 0; mocks.failOrders = false;
+  vi.clearAllMocks();
+  mocks.rpc.mockResolvedValue({ data: null, error: null }); mocks.writes.length = 0; mocks.failOrders = false;
   vi.stubEnv('STRIPE_WEBHOOK_SECRET', 'test-secret');
   mocks.construct.mockReturnValue({ id: 'evt_test', type: 'checkout.session.completed', data: { object: session } });
   mocks.list.mockResolvedValue({ data: [session] });

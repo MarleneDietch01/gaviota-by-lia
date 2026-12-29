@@ -1,4 +1,4 @@
-import { parsePromotionCode } from '@/lib/commerce/promotion';
+import { parseCheckoutCode } from '@/lib/commerce/promotion';
 
 const KEY = 'gaviota.promotion.v1';
 const EVENT = 'gaviota:promotion';
@@ -8,7 +8,7 @@ let memoryCode: string | null = null;
 export function getSavedPromotion(): string | null {
   if (typeof window === 'undefined') return null;
   try {
-    const result = parsePromotionCode(window.localStorage.getItem(KEY));
+    const result = parseCheckoutCode(window.localStorage.getItem(KEY));
     return result.ok ? result.code : null;
   } catch {
     return memoryCode;
@@ -17,7 +17,7 @@ export function getSavedPromotion(): string | null {
 
 export function savePromotion(code: string | null): void {
   if (typeof window === 'undefined') return;
-  const result = parsePromotionCode(code);
+  const result = parseCheckoutCode(code);
   memoryCode = result.ok ? result.code : null;
   try {
     if (memoryCode) window.localStorage.setItem(KEY, memoryCode);

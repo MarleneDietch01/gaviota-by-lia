@@ -17,7 +17,7 @@ import {
 } from '@/lib/commerce/bag';
 import { localizedHref, pick, type Locale } from '@/lib/i18n';
 import { checkoutSummaryNote } from '@/lib/content/payment-methods';
-import { parsePromotionCode, promotionDiscount } from '@/lib/commerce/promotion';
+import { GAVIOTA_PROMOTION, parseCheckoutCode, promotionDiscount } from '@/lib/commerce/promotion';
 import { getSavedPromotion, savePromotion, subscribePromotion } from '@/lib/commerce/promotion-storage';
 
 const EMPTY_BAG: readonly { slug: string; quantity: number }[] = [];
@@ -87,7 +87,7 @@ export function SavedList({
 
   async function handleCheckout() {
     setCheckoutError(null);
-    const promotion = parsePromotionCode(promotionInput);
+    const promotion = parseCheckoutCode(promotionInput);
     if (!promotion.ok) {
       setPromotionError(true);
       return;
@@ -152,7 +152,7 @@ export function SavedList({
   }
 
   const subtotal = lines.reduce((total, line) => total + Number(line.product.price) * line.quantity, 0);
-  const discount = appliedCode ? promotionDiscount(cents(subtotal)) : cents(0);
+  const discount = appliedCode === GAVIOTA_PROMOTION.code ? promotionDiscount(cents(subtotal)) : cents(0);
 
   /**
    * Espejo exacto de `computeShipping()` (lib/commerce/checkout.ts), con la
@@ -266,7 +266,7 @@ export function SavedList({
           <h2 className="font-display text-2xl">{pick(locale, 'Summary', 'Resumen')}</h2>
           <form className="mt-5" onSubmit={(event) => {
             event.preventDefault();
-            const promotion = parsePromotionCode(promotionInput);
+            const promotion = parseCheckoutCode(promotionInput);
             setPromotionError(!promotion.ok);
             savePromotion(promotion.ok ? promotion.code : null);
             if (promotion.ok) setPromotionDraft(null);
@@ -301,15 +301,25 @@ export function SavedList({
             </div>
             <div id="promotion-status" aria-live="polite" className="mt-2 text-sm">
               {promotionError ? <p className="text-danger">{pick(locale, 'This code is not valid. Check it or remove it to continue.', 'Este código no es válido. Revísalo o quítalo para continuar.')}</p> : null}
-              {appliedCode ? (
+              {appliedCode === GAVIOTA_PROMOTION.code ? (
                 <p>
                   {pick(locale, `${appliedCode}: 10% off products.`, `${appliedCode}: 10% de descuento en productos.`)}{' '}
                   <button type="button" disabled={checkoutPending} className="min-h-11 underline" onClick={() => {
                     savePromotion(null); setPromotionDraft(null); setPromotionError(false); setCheckoutError(null);
                   }}>{pick(locale, 'Remove', 'Quitar')}</button>
                 </p>
+              ) : appliedCode ? (
+                <p>
+                  {pick(locale, 'We will check this code at payment.', 'Validaremos este código al pagar.')}{' '}
+                  <button type="button" disabled={checkoutPending} className="min-h-11 underline" onClick={() => {
+                    savePromotion(null); setPromotionDraft(null); setPromotionError(false); setCheckoutError(null);
+                  }}>{pick(locale, 'Remove', 'Quitar')}</button>
+                </p>
               ) : null}
             </div>
+            <p className="mt-1 text-xs text-body">
+              {pick(locale, 'One code per order — a new code replaces the previous one.', 'Un código por pedido: uno nuevo reemplaza al anterior.')}
+            </p>
           </form>
           <p className="mt-5 flex justify-between">
             <span>{pick(locale, 'Estimated subtotal', 'Subtotal estimado')}</span>

@@ -78,6 +78,28 @@ async function finalizeCheckoutSession(
   await sendOrderConfirmationEmails(admin, orderId);
 }
 
+// `rpc()` no lanza: devuelve el error. Se relanza para responder 500 y que
+// Stripe reintente; si no, la comisión se perdería sin aviso.
+async function accrueSellerCommission(admin: ReturnType<typeof createAdminSupabaseClient>, orderId: string) {
+  const { error } = await admin.rpc('accrue_seller_commission' as never, { p_order_id: orderId } as never);
+  if (error) {
+    console.error('[stripe-webhook] accrue_seller_commission failed:', { orderId, error });
+    throw new Error(`accrue_seller_commission: ${error.message}`);
+  }
+}
+
+async function reverseSellerCommission(
+  admin: ReturnType<typeof createAdminSupabaseClient>,
+  orderId: string,
+  full: boolean,
+) {
+  const { error } = await admin.rpc('reverse_seller_commission' as never, { p_order_id: orderId, p_full: full } as never);
+  if (error) {
+    console.error('[stripe-webhook] reverse_seller_commission failed:', { orderId, full, error });
+    throw new Error(`reverse_seller_commission: ${error.message}`);
+  }
+}
+
 /**
  * Webhook de Stripe.
  *
@@ -183,6 +205,7 @@ export async function POST(request: NextRequest) {
         const session = event.data.object as Stripe.Checkout.Session;
         if (!session.metadata?.['order_id'] || session.payment_status === 'unpaid') break;
         await finalizeCheckoutSession(admin, session);
+        await accrueSellerCommission(admin, session.metadata['order_id']);
         break;
       }
 
@@ -203,6 +226,7 @@ export async function POST(request: NextRequest) {
             throw new Error('checkout_session_not_found');
           }
           await finalizeCheckoutSession(admin, session);
+          await accrueSellerCommission(admin, intent.metadata['order_id']!);
           break;
         }
         const orderId = intent.metadata?.['order_id'];
@@ -233,13 +257,14 @@ export async function POST(request: NextRequest) {
         // Se busca por `provider_payment_id` en vez de metadata: un reembolso
         // no siempre trae los metadatos originales del pedido, pero el pago
         // ya quedó enlazado a `payments` desde `checkout.session.completed`.
-        const { data: payment } = await admin
+        const { data: payment, error: paymentLookupError } = await admin
           .from('payments')
           .select('order_id, amount, currency')
           .eq('provider', 'stripe')
           .eq('provider_payment_id', paymentIntentId)
           .maybeSingle();
 
+        if (paymentLookupError) throw paymentLookupError;
         if (!payment) break;
 
         // Mismo motivo que en checkout.session.completed: si esto no está en
@@ -257,6 +282,8 @@ export async function POST(request: NextRequest) {
 
         await admin.from('orders').update({ order_status: status, payment_status: status }).eq('id', payment.order_id);
         await admin.from('payments').update({ status }).eq('order_id', payment.order_id).eq('provider', 'stripe');
+
+        await reverseSellerCommission(admin, payment.order_id, isFullRefund);
 
         break;
       }
@@ -280,6 +307,15 @@ export async function POST(request: NextRequest) {
           .update({ status: 'disputed' })
           .eq('provider', 'stripe')
           .eq('provider_payment_id', paymentIntentId);
+
+        const { data: disputedPayment, error: disputedLookupError } = await admin
+          .from('payments')
+          .select('order_id')
+          .eq('provider', 'stripe')
+          .eq('provider_payment_id', paymentIntentId)
+          .maybeSingle();
+        if (disputedLookupError) throw disputedLookupError;
+        if (disputedPayment) await reverseSellerCommission(admin, disputedPayment.order_id, false);
 
         break;
       }

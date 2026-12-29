@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BadgePercent,
   LayoutDashboard,
   Mail,
   MessageSquareText,
@@ -19,6 +20,7 @@ const NAV = [
   { href: "/admin/customers", label: "Clientes", icon: Users },
   { href: "/admin/subscribers", label: "Suscriptoras", icon: Mail },
   { href: "/admin/team", label: "Equipo", icon: ShieldCheck },
+  { href: "/admin/sellers", label: "Vendedores", icon: BadgePercent },
   { href: "/admin/reviews", label: "Reseñas", icon: MessageSquareText },
 ] as const;
 

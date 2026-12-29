@@ -21,6 +21,8 @@ Auditoría de las migraciones `20260803120015_rls_policies.sql` y `2026080312001
 | site_settings | — | — | — | — | — | CRUD | total |
 | newsletter_subscribers, contact_messages | — | — | — | — | — | gestión | total |
 | email_log | — | — | — | — | — | lectura | total |
+| sellers | — | — | — | — | — | CRUD (`is_admin()`) | total |
+| seller_commissions | — | — | — | — | — | CRUD (`is_admin()`) | total |
 | audit_logs | — | — | — | — | — | super_admin lectura | total |
 | storage products/categories | público | — | público | admin | admin | CRUD | total |
 | storage content | público | — | público | admin | admin | CRUD | total |

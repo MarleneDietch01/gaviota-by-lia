@@ -15,6 +15,20 @@ export function parsePromotionCode(value: unknown):
     : { ok: false, error: 'invalid_promotion_code' };
 }
 
+const CHECKOUT_CODE_RE = /^[A-Za-z0-9_-]{3,32}$/;
+
+/** Validates code shape only (3–32 chars, alphanumeric + _ -). No DB lookup. */
+export function parseCheckoutCode(value: unknown):
+  | { ok: true; code: string | null }
+  | { ok: false; error: 'invalid_promotion_code' } {
+  if (value === undefined || value === null || value === '') return { ok: true, code: null };
+  if (typeof value !== 'string') return { ok: false, error: 'invalid_promotion_code' };
+  const trimmed = value.trim();
+  if (!trimmed) return { ok: true, code: null };
+  if (!CHECKOUT_CODE_RE.test(trimmed)) return { ok: false, error: 'invalid_promotion_code' };
+  return { ok: true, code: trimmed.toUpperCase() };
+}
+
 /** Estimate in integer cents. Stripe confirms the final rounded discount. */
 export function promotionDiscount(subtotal: Cents): Cents {
   return cents(Math.round(subtotal * GAVIOTA_PROMOTION.percentOff / 100));
