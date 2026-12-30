@@ -111,6 +111,16 @@ const DEFAULTS_ES: Record<string, ContentSection> = {
     status: 'active',
   },
 
+  // Vídeos de marca, no de clientas: el texto no debe sugerir lo contrario.
+  // `home.ugc` (abajo) sigue reservada para contenido real de la comunidad.
+  'home.videos': {
+    key: 'home.videos',
+    eyebrow: 'En movimiento',
+    title: 'Míralos de cerca',
+    subtitle: 'La textura y los detalles de cada producto.',
+    status: 'active',
+  },
+
   'home.newsletter': {
     key: 'home.newsletter',
     eyebrow: 'Newsletter',
@@ -174,6 +184,7 @@ const DEFAULTS_EN: Record<string, ContentSection> = {
   'home.kits': { key: 'home.kits', eyebrow: 'Sets', title: 'Your complete routine, in one set.', subtitle: 'All three steps, ready when you are.', buttonLabel: 'Shop sets', buttonUrl: '/categories/sets', status: 'active' },
   'home.story': { key: 'home.story', eyebrow: 'Our story', title: 'Dominican beauty, made into ritual.', body: 'Gaviota by Lia was founded by Dominican creator Marlene Dietsch with one belief: caring for your skin should feel like a moment for yourself, never another chore.', buttonLabel: 'Read our story', buttonUrl: '/our-story', status: 'active' },
   'home.community': { key: 'home.community', eyebrow: 'Community', title: 'This is Gaviota.', subtitle: 'Different skin, different tones, different bodies. Everyone deserves thoughtful care.', status: 'active' },
+  'home.videos': { key: 'home.videos', eyebrow: 'In motion', title: 'See them up close', subtitle: 'The texture and details of each product.', status: 'active' },
   'home.newsletter': { key: 'home.newsletter', eyebrow: 'Newsletter', title: 'Join our community', body: 'Get new releases, rituals, and launches before anyone else.', status: 'active' },
   'home.testimonials': { key: 'home.testimonials', title: 'What our customers say', status: 'draft' },
   'home.ugc': { key: 'home.ugc', title: 'From our community', status: 'draft' },

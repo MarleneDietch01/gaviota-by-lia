@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import type { Cents } from '@/lib/commerce/money';
 import { cents } from '@/lib/commerce/money';
 import type { Locale } from '@/lib/i18n';
@@ -499,7 +500,11 @@ function toProduct(row: ProductRow, supabaseUrl: string): Product {
   };
 }
 
-async function fetchActiveProducts(): Promise<Product[]> {
+/**
+ * `cache()`: la portada pide el catálogo desde varias secciones; dentro de una
+ * misma petición se consulta una sola vez.
+ */
+const fetchActiveProducts = cache(async (): Promise<Product[]> => {
   const supabase = await createServerSupabaseClient();
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
 
@@ -515,7 +520,7 @@ async function fetchActiveProducts(): Promise<Product[]> {
   }
 
   return (data as unknown as ProductRow[]).map((row) => toProduct(row, supabaseUrl));
-}
+});
 
 export async function getFeaturedProducts(locale: Locale = 'en'): Promise<readonly Product[]> {
   const products = await fetchActiveProducts();

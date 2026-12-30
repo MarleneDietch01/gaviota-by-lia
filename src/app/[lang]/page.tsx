@@ -14,6 +14,7 @@ import { Founder } from '@/components/sections/founder';
 import { BeforeAfter } from '@/components/sections/before-after';
 import { Community } from '@/components/sections/community';
 import { Sets } from '@/components/sections/sets';
+import { ProductVideos } from '@/components/sections/product-videos';
 import { Faq } from '@/components/sections/faq';
 import { Newsletter } from '@/components/sections/newsletter';
 import { HomeReviews } from '@/components/sections/home-reviews';
@@ -22,8 +23,8 @@ import { HomeReviews } from '@/components/sections/home-reviews';
  * Home.
  *
  * Todas las secciones son Server Components asíncronos. Lo único que llega al
- * bundle de cliente es el header (scroll, drawer, contador), el `Reveal` y los
- * botones de la tarjeta de producto.
+ * bundle de cliente es el header (scroll, drawer, contador), el `Reveal`, los
+ * botones de la tarjeta de producto y el reproductor de vídeo.
  *
  * Los productos y los kits encabezan la página; la parte editorial y la ayuda
  * vienen después (auditoría del 2026-09-20: el kit quedaba a nueve secciones
@@ -39,6 +40,7 @@ import { HomeReviews } from '@/components/sections/home-reviews';
  *   Colección ......... crema rosado (`blush`, más claro que `powder` — ver
  *                       comentario de `TONES` en layout-primitives.tsx)
  *   Sets .............. rosa empolvado
+ *   Vídeos ............ blanco
  *   Build your ritual . marfil
  *   Campaña ........... vino          ← a sangre, sin padding
  *   Flyers campaña .... marfil
@@ -77,6 +79,7 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
       <Benefits locale={lang} />
       <Collection locale={lang} />
       <Sets locale={lang} />
+      <ProductVideos locale={lang} />
       <BuildRitual locale={lang} />
       <Campaign locale={lang} />
       <CampaignFlyers locale={lang} />
