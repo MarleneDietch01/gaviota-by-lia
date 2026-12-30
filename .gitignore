@@ -23,6 +23,12 @@ dist/
 # o Git LFS. Los derivados servidos viven en public/images/gaviota/.
 originales/
 
+# Vídeos originales de WhatsApp: solo se sirven los convertidos de public/videos/.
+WhatsApp Video*
+public/images/gaviota/products/*.mp4
+public/images/gaviota/products/*.mov
+public/images/gaviota/products/*.3gp
+
 # Pruebas
 coverage/
 test-results/

@@ -11,6 +11,7 @@ import { MobilePurchaseBar } from '@/components/products/mobile-purchase-bar';
 import { ProductReviews } from '@/components/products/product-reviews';
 import { getTrustPoints } from '@/components/sections/trust-strip';
 import { Container, Rule, Section } from '@/components/ui/layout-primitives';
+import { getProductVideo } from '@/lib/catalog/product-videos';
 import { CATEGORIES, getAllProducts, getProductBySlug } from '@/lib/catalog/products';
 import { formatMoney } from '@/lib/commerce/money';
 import { BackInStockForm } from '@/components/subscriptions/subscribe-forms';
@@ -125,7 +126,13 @@ export default async function ProductPage({ params }: Props) {
             </div>
 
             <div className="lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:self-center">
-              <ProductGallery images={product.images} priority />
+              <ProductGallery
+                images={product.images}
+                video={getProductVideo(product.slug)}
+                productName={product.name}
+                locale={lang}
+                priority
+              />
             </div>
 
             <div className="lg:col-start-2 lg:row-start-2 lg:py-5">
