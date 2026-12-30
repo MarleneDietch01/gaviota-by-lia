@@ -1,7 +1,9 @@
 import { FillEditorialImage } from '@/components/media/site-image';
+import { ProductVideoPlayer } from '@/components/products/product-video-player';
 import { LinkButton } from '@/components/ui/button';
 import { Section } from '@/components/ui/layout-primitives';
 import { Reveal } from '@/components/ui/reveal';
+import { getProductVideo } from '@/lib/catalog/product-videos';
 import { getSection } from '@/lib/content/sections';
 import { localizedHref, pick, type Locale } from '@/lib/i18n';
 
@@ -17,27 +19,36 @@ export async function Campaign({ locale }: { locale: Locale }) {
   const c = await getSection('home.campaign', locale);
   if (!c) return null;
 
+  const scrubVideo = getProductVideo('exfoliante-de-coco');
+
   return (
     <Section tone="espresso" padding="none" labelledBy="campaign-title" className="overflow-hidden">
       <div className="grid lg:grid-cols-2">
-        {/* La imagen llena su mitad de verdad: el contenedor se estira con la
-            fila de la rejilla y la foto usa `object-cover` a altura completa.
-            `lg:min-h-[48rem]` (antes 42): la foto es un primer plano 4:5 con
-            poco aire sobre la cabeza; en un panel más bajo `object-cover` le
-            recortaba la coronilla en pantallas anchas. Con 48rem el panel se
-            acerca al retrato y `focal` 50% 4% deja la cabeza entera. */}
-        <div className="campaign-visual relative min-h-[22rem] overflow-hidden sm:min-h-[26rem] lg:min-h-[48rem]">
-          <FillEditorialImage
-            src="/images/gaviota/editorial/campaign-labios.jpg"
-            alt={pick(
-              locale,
-              'Woman holding a small gold Gaviota by Lia jar, one finger to her lips',
-              'Mujer sosteniendo un pequeño tarro dorado de Gaviota by Lia, con un dedo sobre los labios',
-            )}
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            focal="50% 4%"
-          />
-          <span aria-hidden="true" className="campaign-visual-glow" />
+        <div className="flex items-center justify-center px-5 py-10 sm:px-8 sm:py-14 lg:px-12 lg:py-20">
+          {scrubVideo ? (
+            <div className="frame-arch w-full max-w-[22rem]">
+              <ProductVideoPlayer
+                variant="reel"
+                video={scrubVideo}
+                label={pick(locale, 'Coconut Body Scrub video', 'Vídeo del Exfoliante de Coco')}
+                locale={locale}
+              />
+            </div>
+          ) : (
+            <div className="campaign-visual relative min-h-[22rem] w-full overflow-hidden sm:min-h-[26rem] lg:min-h-[48rem]">
+              <FillEditorialImage
+                src="/images/gaviota/editorial/campaign-labios.jpg"
+                alt={pick(
+                  locale,
+                  'Woman holding a small gold Gaviota by Lia jar, one finger to her lips',
+                  'Mujer sosteniendo un pequeño tarro dorado de Gaviota by Lia, con un dedo sobre los labios',
+                )}
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                focal="50% 4%"
+              />
+              <span aria-hidden="true" className="campaign-visual-glow" />
+            </div>
+          )}
         </div>
 
         <div className="flex items-center px-5 py-14 sm:px-8 sm:py-20 lg:px-16 lg:py-24 xl:px-20">

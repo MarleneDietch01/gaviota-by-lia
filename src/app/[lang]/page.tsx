@@ -14,7 +14,6 @@ import { Founder } from '@/components/sections/founder';
 import { BeforeAfter } from '@/components/sections/before-after';
 import { Community } from '@/components/sections/community';
 import { Sets } from '@/components/sections/sets';
-import { ProductVideos } from '@/components/sections/product-videos';
 import { Faq } from '@/components/sections/faq';
 import { Newsletter } from '@/components/sections/newsletter';
 import { HomeReviews } from '@/components/sections/home-reviews';
@@ -39,8 +38,7 @@ import { HomeReviews } from '@/components/sections/home-reviews';
  *   Beneficios ........ blanco
  *   Colección ......... crema rosado (`blush`, más claro que `powder` — ver
  *                       comentario de `TONES` en layout-primitives.tsx)
- *   Sets .............. rosa empolvado
- *   Vídeos ............ blanco
+ *   Sets .............. rosa empolvado  ← ahora con vídeo del kit
  *   Build your ritual . marfil
  *   Campaña ........... vino          ← a sangre, sin padding
  *   Flyers campaña .... marfil
@@ -79,7 +77,6 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
       <Benefits locale={lang} />
       <Collection locale={lang} />
       <Sets locale={lang} />
-      <ProductVideos locale={lang} />
       <BuildRitual locale={lang} />
       <Campaign locale={lang} />
       <CampaignFlyers locale={lang} />

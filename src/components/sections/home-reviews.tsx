@@ -3,6 +3,7 @@ import { BadgeCheck, MessageCircle } from "lucide-react";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { localizedHref, pick, type Locale } from "@/lib/i18n";
 import { Container, Rule, Section } from "@/components/ui/layout-primitives";
+import { Reveal } from "@/components/ui/reveal";
 import { Stars } from "@/components/ui/stars";
 
 const HOME_REVIEW_LIMIT = 3;
@@ -29,7 +30,7 @@ export async function HomeReviews({ locale }: { locale: Locale }) {
     <Section tone="white" labelledBy="home-reviews-title">
       <Container size="wide">
         <div className="grid gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
-          <header className="max-w-md">
+          <Reveal as="header" className="max-w-md">
             <p className="eyebrow text-gold-deep">
               {pick(locale, "Real experiences", "Experiencias reales")}
             </p>
@@ -54,14 +55,12 @@ export async function HomeReviews({ locale }: { locale: Locale }) {
               )}
             </p>
             <Rule className="mt-8 max-w-32" />
-          </header>
+          </Reveal>
 
           <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {reviews.map((review) => (
-              <li
-                key={review.id}
-                className="flex min-h-64 flex-col rounded-sm border border-line bg-ivory p-6 shadow-subtle"
-              >
+            {reviews.map((review, i) => (
+              <Reveal as="li" key={review.id} delay={i * 80} className="flex min-h-64 flex-col rounded-sm border border-line bg-ivory p-6 shadow-subtle">
+
                 <div className="flex items-center justify-between gap-3">
                   <Stars rating={review.rating} />
                   <span className="sr-only">{review.rating} de 5</span>
@@ -104,7 +103,7 @@ export async function HomeReviews({ locale }: { locale: Locale }) {
                     ).format(new Date(review.created_at))}
                   </p>
                 </div>
-              </li>
+              </Reveal>
             ))}
           </ul>
         </div>

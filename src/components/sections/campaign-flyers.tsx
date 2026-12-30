@@ -1,9 +1,11 @@
 import { Check } from 'lucide-react';
 import { EditorialImage } from '@/components/media/site-image';
+import { ProductVideoPlayer } from '@/components/products/product-video-player';
 import { LinkButton } from '@/components/ui/button';
 import { Container, Section, SectionHeader } from '@/components/ui/layout-primitives';
 import { Reveal } from '@/components/ui/reveal';
 import { CAMPAIGN_BENEFITS, t } from '@/lib/content/home-data';
+import { getProductVideo } from '@/lib/catalog/product-videos';
 import { localizedHref, pick, type Locale } from '@/lib/i18n';
 
 /**
@@ -53,25 +55,38 @@ import { localizedHref, pick, type Locale } from '@/lib/i18n';
  *    como imagen ilustrativa, sin añadir afirmaciones de resultados.
  */
 export function CampaignFlyers({ locale }: { locale: Locale }) {
+  const oilVideo = getProductVideo('aceite-anti-estrias');
+
   return (
     <Section tone="ivory" padding="compact" labelledBy="campaign-flyers-title">
       <Container>
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-12 xl:gap-16">
           <Reveal>
-            <div className="campaign-editorial-feature">
-              <figure>
-                <EditorialImage
-                  src="/images/gaviota/products/exfoliante-coco-editorial-feature-v2.webp"
-                  alt={pick(locale, 'Man beside Gaviota by Lia Coconut Body Scrub in a warm pink body-care scene', 'Hombre junto al Exfoliante de Coco Gaviota by Lia en una escena de cuidado corporal rosa cálido')}
-                  width={1086}
-                  height={1448}
-                  sizes="(max-width: 1023px) calc(100vw - 2.5rem), 34rem"
-                  focal="50% 50%"
-                  fit="contain"
+            {oilVideo ? (
+              <div className="frame-arch mx-auto w-full max-w-[22rem]">
+                <ProductVideoPlayer
+                  variant="reel"
+                  video={oilVideo}
+                  label={pick(locale, 'Stretch Mark Body Oil video', 'Vídeo del Aceite Anti-Estrías')}
+                  locale={locale}
                 />
-              </figure>
-              <p>{pick(locale, 'Illustrative image', 'Imagen ilustrativa')}</p>
-            </div>
+              </div>
+            ) : (
+              <div className="campaign-editorial-feature">
+                <figure>
+                  <EditorialImage
+                    src="/images/gaviota/products/exfoliante-coco-editorial-feature-v2.webp"
+                    alt={pick(locale, 'Man beside Gaviota by Lia Coconut Body Scrub in a warm pink body-care scene', 'Hombre junto al Exfoliante de Coco Gaviota by Lia en una escena de cuidado corporal rosa cálido')}
+                    width={1086}
+                    height={1448}
+                    sizes="(max-width: 1023px) calc(100vw - 2.5rem), 34rem"
+                    focal="50% 50%"
+                    fit="contain"
+                  />
+                </figure>
+                <p>{pick(locale, 'Illustrative image', 'Imagen ilustrativa')}</p>
+              </div>
+            )}
           </Reveal>
 
           <Reveal className="min-w-0 lg:py-6">

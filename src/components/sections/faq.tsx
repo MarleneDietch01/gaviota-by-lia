@@ -1,4 +1,5 @@
 import { Container, Section, SectionHeader } from '@/components/ui/layout-primitives';
+import { Reveal } from '@/components/ui/reveal';
 import { getFaqItems } from '@/lib/content/faq-items';
 import { getSection } from '@/lib/content/sections';
 import Link from 'next/link';
@@ -13,7 +14,9 @@ export async function Faq({ locale }: { locale: Locale }) {
   return (
     <Section tone="white" padding="compact" labelledBy="faq-title">
       <Container size="narrow">
-        <SectionHeader id="faq-title" eyebrow={c.eyebrow} title={c.title ?? ''} />
+        <Reveal>
+          <SectionHeader id="faq-title" eyebrow={c.eyebrow} title={c.title ?? ''} />
+        </Reveal>
 
         <div className="divide-y divide-line">
           {items.map((item) => (

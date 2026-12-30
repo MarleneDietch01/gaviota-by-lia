@@ -44,7 +44,8 @@ import styles from './promo-coupon.module.css';
  *
  * El candado de "una vez por visitante" (`markPromoCouponSeen`) no cambia.
  */
-const SCROLL_TRIGGER_RATIO = 0.35;
+const SCROLL_TRIGGER_RATIO = 0.4;
+const TIME_TRIGGER_MS = 15_000;
 
 /**
  * Rutas donde el cupón NO aparece, se haya desplazado lo que se haya
@@ -79,24 +80,28 @@ export function PromoCoupon({ locale }: { locale: Locale }) {
     if (wasPromoCouponSeen() || getSavedPromotion()) return;
     if (SUPPRESSED.test(pathname)) return;
 
-    const onScroll = () => {
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      // Página que no llega a una pantalla completa: no hay recorrido que
-      // medir, así que tampoco hay señal de interés. Se queda sin mostrar en
-      // vez de dispararse por una división entre cero.
-      if (scrollable <= 0) return;
-      if (window.scrollY / scrollable < SCROLL_TRIGGER_RATIO) return;
-      // Se suelta AL DISPARARSE, no al desmontar. Sin esto el listener sigue
-      // vivo después de cerrar el cupón y el siguiente desplazamiento lo
-      // vuelve a abrir: el candado de "una vez por visitante" se rompería
-      // dentro de la misma página, que es justo lo contrario de lo que pide
-      // la auditoría.
+    let fired = false;
+    const fire = () => {
+      if (fired) return;
+      fired = true;
       window.removeEventListener('scroll', onScroll);
+      window.clearTimeout(timer);
       setStage('open');
     };
 
+    const onScroll = () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      if (scrollable <= 0) return;
+      if (window.scrollY / scrollable < SCROLL_TRIGGER_RATIO) return;
+      fire();
+    };
+
+    const timer = window.setTimeout(fire, TIME_TRIGGER_MS);
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.clearTimeout(timer);
+    };
   }, [pathname]);
 
   useEffect(() => {

@@ -1,5 +1,6 @@
 import { ShieldCheck, Sparkles, Truck } from 'lucide-react';
 import { Container, Section } from '@/components/ui/layout-primitives';
+import { Reveal } from '@/components/ui/reveal';
 import { pick, type Locale } from '@/lib/i18n';
 
 /**
@@ -44,13 +45,11 @@ export function TrustStrip({ locale }: { locale: Locale }) {
           {pick(locale, 'Why shop with us', 'Por qué comprar con nosotras')}
         </h2>
         <ul className="grid gap-5 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-gold-ink/20">
-          {points.map((point) => {
+          {points.map((point, i) => {
             const Icon = point.icon;
             return (
-              <li
-                key={point.title}
-                className="trust-point flex items-center justify-center gap-3 text-left sm:px-4"
-              >
+              <Reveal as="li" key={point.title} delay={i * 60} className="trust-point flex items-center justify-center gap-3 text-left sm:px-4">
+
                 <span className="grid size-10 shrink-0 place-items-center rounded-full border border-gold-ink/20">
                   <Icon className="size-4 text-gold-ink" strokeWidth={1.5} aria-hidden="true" />
                 </span>
@@ -58,7 +57,7 @@ export function TrustStrip({ locale }: { locale: Locale }) {
                   <p className="text-meta font-semibold leading-snug text-ink">{point.title}</p>
                   <p className="text-caption leading-snug text-body">{point.body}</p>
                 </div>
-              </li>
+              </Reveal>
             );
           })}
         </ul>

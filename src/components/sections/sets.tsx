@@ -1,9 +1,10 @@
-import { EditorialImage } from '@/components/media/site-image';
 import { Check } from 'lucide-react';
+import { ProductVideoPlayer } from '@/components/products/product-video-player';
 import { LinkButton } from '@/components/ui/button';
 import { Container, Section } from '@/components/ui/layout-primitives';
 import { Reveal } from '@/components/ui/reveal';
 import { RITUAL_STEPS, t } from '@/lib/content/home-data';
+import { getProductVideo } from '@/lib/catalog/product-videos';
 import { getSection } from '@/lib/content/sections';
 import { localizedHref, pick, type Locale } from '@/lib/i18n';
 
@@ -18,36 +19,25 @@ import { localizedHref, pick, type Locale } from '@/lib/i18n';
  * cuando el dato exista. Inventar un "ahorras un 15 %" sería exactamente el tipo
  * de descuento sin vigencia que este proyecto decidió no replicar.
  */
-/**
- * La misma foto que la ficha del kit, en los dos idiomas: las etiquetas son
- * bilingües. Es una versión cuadrada, con el fondo ampliado a los lados, para
- * que llene el marco sin cortar los productos ni dejar franjas.
- */
-const KIT_IMAGE = '/images/gaviota/products/kit-gaviota-completo.jpg';
-
 export async function Sets({ locale }: { locale: Locale }) {
   const c = await getSection('home.kits', locale);
   if (!c) return null;
+
+  const kitVideo = getProductVideo('kit-gaviota-completo');
 
   return (
     <Section tone="powder" labelledBy="sets-title">
       <Container>
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-          <Reveal className="set-visual frame-arch bg-white-warm">
-            <div className="aspect-square">
-              <EditorialImage
-                src={KIT_IMAGE}
-                alt={pick(
-                  locale,
-                  'Gaviota by Lia Stretch Mark & Brightening Kit: stretch mark body oil, hydrating body cream and coconut body scrub',
-                  'Kit Anti-Estrías y Aclaración Gaviota by Lia: aceite anti-estrías, crema hidratante y exfoliante de coco',
-                )}
-                width={1200}
-                height={1200}
-                sizes="(min-width: 1024px) 48vw, 100vw"
-                focal="50% 50%"
+          <Reveal className="set-visual frame-arch mx-auto w-full max-w-[22rem] lg:max-w-none">
+            {kitVideo ? (
+              <ProductVideoPlayer
+                variant="reel"
+                video={kitVideo}
+                label={pick(locale, 'Gaviota by Lia kit video', 'Vídeo del kit Gaviota by Lia')}
+                locale={locale}
               />
-            </div>
+            ) : null}
           </Reveal>
 
           <Reveal delay={80} className="max-w-[32rem]">
