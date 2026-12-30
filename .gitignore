@@ -58,5 +58,11 @@ yarn-error.log*
 *.tsbuildinfo
 .firecrawl/
 
+# Hyperframes / brag output — session artifacts, not source
+brag-output/
+
+# Unused product images not yet referenced in code
+public/images/gaviota/products/Kit-nw.jpeg
+
 # Claude Code — config personal, no compartida con el equipo
 .claude/settings.local.json
